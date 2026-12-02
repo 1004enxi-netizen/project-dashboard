@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5751">
+<meta name="description" content="CareBridge — a family care companion for seniors managing diabetes, hypertension and eye conditions. Demo prototype.">
+<title>케어브릿지 CareBridge — 가족 건강 파트너</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+<style>
+:root{
+  --bg:#f4f1ea; --card:#ffffff; --ink:#172524; --muted:#6c7b79; --line:#e6e1d6;
+  --teal:#0f766e; --teal-d:#0b5751; --teal-soft:#e4f2ef;
+  --safe:#15803d; --safe-bg:#e9f7ee; --safe-line:#bfe6cb;
+  --warn:#b45309; --warn-bg:#fdf2e2; --warn-line:#f5d9ad;
+  --bad:#b91c1c; --bad-bg:#fdecec; --bad-line:#f6c6c6;
+  --shadow:0 6px 18px rgba(23,37,36,.07);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Liberation Sans",system-ui,sans-serif;
+  font-size:16px;line-height:1.5;letter-spacing:-.01em;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+
+/* ---------- hero ---------- */
+.hero{
+  background:linear-gradient(150deg,#12807a 0%,#0d6b65 45%,#0a4f4b 100%);
+  color:#fff;padding:16px 16px 14px;border-radius:0 0 26px 26px;
+  box-shadow:0 8px 24px rgba(10,79,75,.22);position:relative;overflow:hidden;
+}
+.hero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.16),transparent 66%);top:-96px;right:-64px;pointer-events:none}
+.hero-top{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.logo{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.brand-txt{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand-txt strong{font-size:1.05rem;font-weight:900;letter-spacing:-.02em}
+.brand-txt span{font-size:.68rem;opacity:.8;font-weight:600;margin-top:2px}
+.seg{display:inline-flex;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:rgba(255,255,255,.86);font-size:.72rem;font-weight:800;padding:6px 9px;border-radius:999px;white-space:nowrap;line-height:1.2}
+.seg button.on{background:#fff;color:var(--teal-d);box-shadow:0 2px 6px rgba(0,0,0,.14)}
+#langSeg{margin-left:auto;flex:none}
+.mode-seg{display:flex;width:100%;margin-top:10px;position:relative;z-index:1}
+.mode-seg button{flex:1;font-size:.8rem;padding:8px 6px}
+.cond-bar{display:flex;align-items:center;gap:6px;margin-top:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;position:relative;z-index:1}
+.cond-bar::-webkit-scrollbar{display:none}
+.cond-cap{font-size:.68rem;font-weight:800;opacity:.72;white-space:nowrap;margin-right:1px}
+.chips{display:flex;gap:6px}
+.chips.wrap{flex-wrap:wrap}
+.hero .chip{
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;
+  border-radius:999px;padding:5px 10px;font-size:.74rem;font-weight:700;white-space:nowrap;line-height:1.4;
+}
+.hero .chip.on{background:#fff;color:var(--teal-d);border-color:#fff;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hero .chip.add{padding:5px 11px;font-size:.85rem;font-weight:900;background:rgba(255,255,255,.05);border-style:dashed}
+
+/* ---------- panels ---------- */
+main{padding:14px 14px 6px}
+.panel{display:none}
+.panel.show{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.sec-head h2{font-size:1.14rem;margin:0;display:flex;gap:8px;align-items:center;letter-spacing:-.02em}
+.sec-head h2 .ico{font-size:1.15rem}
+.sec-head p{margin:5px 0 0;color:var(--muted);font-size:.8rem;line-height:1.45}
+.sec-head.row{display:flex;align-items:center;gap:8px}
+.sec-head.row h2{min-width:0}
+.mini-btn{margin-left:auto;border:1.5px solid var(--teal);color:var(--teal);background:#fff;border-radius:999px;padding:6px 11px;font-size:.74rem;font-weight:900;white-space:nowrap;flex:none}
+
+/* ---------- food ---------- */
+.searchbar{display:flex;gap:8px;margin-top:12px}
+.searchbar input{
+  flex:1;min-width:0;border:1.5px solid var(--line);background:#fff;border-radius:14px;
+  padding:13px 14px;font-size:1rem;color:var(--ink);
+}
+.searchbar input::placeholder{color:#a9b1af}
+.searchbar input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:900;font-size:.95rem;letter-spacing:-.01em}
+.btn.primary{background:var(--teal);color:#fff;box-shadow:0 5px 14px rgba(15,118,110,.28)}
+.btn.primary:active{background:var(--teal-d)}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.line{background:#fff;border:1.5px solid var(--teal);color:var(--teal)}
+.scan-btn{
+  width:100%;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:#fff;border:1.5px dashed #9ec7c1;color:var(--teal-d);border-radius:14px;
+  padding:11px 12px;font-size:.86rem;font-weight:800;
+}
+.scan-btn .scan-badge{background:var(--teal-soft);color:var(--teal);font-size:.6rem;font-weight:900;padding:2px 6px;border-radius:6px;letter-spacing:.04em}
+.scan-btn.scanning{opacity:.55;pointer-events:none}
+.quick{margin-top:14px}
+.quick-cap{font-size:.72rem;font-weight:900;color:var(--muted);margin-bottom:7px;letter-spacing:.02em}
+.pchip{
+  background:#fff;border:1px solid var(--line);color:#33443f;border-radius:999px;
+  padding:7px 12px;font-size:.8rem;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px rgba(23,37,36,.04);
+}
+.pchip:active{transform:scale(.97)}
+.empty{text-align:center;padding:30px 16px 22px;color:var(--muted)}
+.empty-emoji{font-size:2.4rem;opacity:.9}
+.empty-title{font-weight:800;color:#43524f;font-size:.92rem;margin-top:8px;line-height:1.5}
+.empty-sub{font-size:.76rem;margin-top:6px;line-height:1.5}
+.disclaimer{font-size:.68rem;color:#98a19f;line-height:1.5;margin:16px 2px 2px;padding:0}
+
+.result-card{border-radius:22px;overflow:hidden;margin-top:14px;background:#fff;box-shadow:var(--shadow);border:1px solid var(--line);animation:fade .25s ease}
+.verdict{display:flex;align-items:center;gap:12px;padding:15px 16px;color:#fff}
+.lv-safe .verdict{background:linear-gradient(135deg,#1a9550,#137a41)}
+.lv-caution .verdict{background:linear-gradient(135deg,#dd8a15,#b45309)}
+.lv-avoid .verdict{background:linear-gradient(135deg,#d13a3a,#a81c1c)}
+.v-emoji{font-size:2rem;line-height:1;flex:none}
+.v-label{font-size:1.42rem;font-weight:900;line-height:1.1;letter-spacing:-.02em}
+.v-name{font-size:.9rem;opacity:.96;margin-top:3px;font-weight:700}
+.v-count{margin-left:auto;text-align:right;font-size:.68rem;font-weight:800;line-height:1.35;background:rgba(0,0,0,.17);padding:6px 9px;border-radius:10px;white-space:nowrap}
+.v-summary{font-size:.82rem;color:#40504e;padding:12px 16px 2px;line-height:1.5}
+.cond-rows{padding:4px 16px 2px}
+.cond-row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed var(--line)}
+.cond-row:last-child{border-bottom:0}
+.cond-ico{font-size:1.15rem;width:24px;text-align:center;flex:none;line-height:1.4}
+.cond-txt{flex:1;min-width:0}
+.cond-txt strong{display:block;font-size:.86rem;font-weight:900}
+.cond-txt span{font-size:.8rem;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+.badge{margin-left:auto;font-size:.68rem;font-weight:900;padding:4px 8px;border-radius:999px;white-space:nowrap;flex:none;margin-top:1px}
+.badge.lv-safe{background:var(--safe-bg);color:var(--safe)}
+.badge.lv-caution{background:var(--warn-bg);color:var(--warn)}
+.badge.lv-avoid{background:var(--bad-bg);color:var(--bad)}
+.tips{background:#f9f7f2;padding:12px 16px 14px;font-size:.78rem;color:#4c5b59;border-top:1px solid var(--line)}
+.tips b{display:block;margin-bottom:4px;font-size:.73rem;color:#33443f;letter-spacing:.02em}
+.tips ul{margin:0;padding-left:16px}
+.tips li{margin:3px 0;line-height:1.45}
+
+.recent-block{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 2px 8px rgba(23,37,36,.04)}
+.recent-block h3{margin:0 0 8px;font-size:.78rem;color:var(--muted);letter-spacing:.02em}
+.recent-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.82rem;border-bottom:1px dashed var(--line)}
+.recent-item:last-child{border-bottom:0}
+.recent-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.recent-dot.lv-safe{background:var(--safe)}
+.recent-dot.lv-caution{background:#e0912a}
+.recent-dot.lv-avoid{background:#cf3a3a}
+.recent-verdict{margin-left:auto;font-size:.68rem;font-weight:800;color:var(--muted)}
+
+/* ---------- meds ---------- */
+.today-card{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);margin-top:12px;border:1px solid var(--line)}
+.tc-top{display:flex;align-items:flex-start;gap:8px}
+.tc-label{font-size:.72rem;color:var(--muted);font-weight:800}
+.tc-count{font-size:1.12rem;font-weight:900;margin-top:2px;letter-spacing:-.02em}
+.tc-rate{margin-left:auto;font-size:.7rem;color:var(--teal);font-weight:900;background:var(--teal-soft);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.tc-note{font-size:.64rem;color:#9aa4a2;margin-top:8px}
+.progress{height:9px;border-radius:999px;background:#eee9df;overflow:hidden;margin-top:9px}
+.progress>div{height:100%;background:linear-gradient(90deg,#16a394,#0f766e);border-radius:999px;transition:width .45s ease}
+.slot{margin-top:15px}
+.slot-head{display:flex;align-items:center;gap:7px;padding:0 3px 7px;font-size:.78rem;font-weight:900;color:#4b5a58}
+.slot-ico{font-size:.95rem}
+.slot-time{margin-left:auto;font-weight:800;color:var(--muted);font-size:.7rem;background:#fff;border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+.med{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 11px;margin-bottom:8px;box-shadow:0 2px 6px rgba(23,37,36,.045)}
+.med.taken{background:#f3faf5;border-color:#c8e8d2}
+.med-ico{width:34px;height:34px;border-radius:11px;background:var(--teal-soft);display:grid;place-items:center;font-size:1rem;flex:none}
+.med.taken .med-ico{background:#d9f0e1}
+.med-main{flex:1;min-width:0}
+.med-name{font-size:.9rem;font-weight:900;line-height:1.3}
+.med-meta{font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.35}
+.take-btn{margin-left:auto;border:1.5px solid var(--teal);background:#fff;color:var(--teal);border-radius:12px;padding:8px 10px;font-size:.74rem;font-weight:900;white-space:nowrap;flex:none}
+.take-btn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.del-btn{border:0;background:transparent;color:#bdb6a9;font-size:.85rem;padding:4px 2px;flex:none}
+.confirm-del{display:flex;gap:6px;flex:none}
+.confirm-del button{border:0;border-radius:10px;padding:7px 9px;font-size:.72rem;font-weight:900}
+.confirm-del .yes{background:var(--bad);color:#fff}
+.confirm-del .no{background:#f1efea;color:#5b6664}
+.med-gap{font-size:.66rem;color:var(--teal-d);background:var(--teal-soft);border-radius:8px;padding:3px 7px;display:inline-block;margin-top:4px;font-weight:800}
+.timer-cta{
+  width:100%;margin-top:8px;background:linear-gradient(135deg,#0e7490,#0f766e);color:#fff;border:0;border-radius:16px;
+  padding:14px;font-weight:900;font-size:.93rem;box-shadow:0 6px 16px rgba(15,118,110,.25);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+
+/* big (parent) meds */
+.big-today{background:#0b5751;color:#fff;border-radius:22px;padding:18px 18px 20px;margin-top:14px;box-shadow:0 8px 22px rgba(11,87,81,.25)}
+.big-date{font-size:1.02rem;font-weight:800;opacity:.92}
+.big-count{font-size:1.75rem;font-weight:900;margin-top:8px;line-height:1.2;letter-spacing:-.03em}
+.big-sub{font-size:.9rem;opacity:.85;margin-top:4px;font-weight:700}
+.big-list{margin-top:4px}
+.big-med{background:#fff;border:1.5px solid #d7dedb;border-radius:22px;padding:15px 16px 16px;margin-top:13px;box-shadow:0 4px 14px rgba(23,37,36,.06)}
+.big-med.taken{background:#eaf8ef;border-color:#7fc39a}
+.big-slot{display:flex;align-items:center;gap:7px;font-size:.98rem;font-weight:900;color:var(--teal-d);line-height:1.3}
+.big-med.taken .big-slot{color:#15803d}
+.big-med .med-name{font-size:1.42rem;font-weight:900;margin:7px 0 3px;line-height:1.25;letter-spacing:-.03em}
+.big-med .med-meta{font-size:.92rem}
+.big-take{width:100%;height:70px;border-radius:18px;border:0;background:var(--teal);color:#fff;font-size:1.22rem;font-weight:900;margin-top:12px;letter-spacing:-.02em}
+.big-med.taken .big-take{background:#15803d}
+.big-done{font-size:.86rem;color:#3f7a55;font-weight:800;margin-top:10px;text-align:center}
+
+/* ---------- appointments ---------- */
+.appt-card{background:#fff;border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);padding:14px 15px;margin-top:12px}
+.appt-top{display:flex;align-items:center;gap:8px}
+.appt-dept{font-size:.9rem;font-weight:900;display:flex;gap:6px;align-items:center;min-width:0}
+.dday{margin-left:auto;font-weight:900;font-size:.72rem;padding:5px 9px;border-radius:999px;background:#eef1f0;color:#4b5a58;white-space:nowrap;flex:none}
+.dday.soon{background:#e6f1f8;color:#0369a1}
+.dday.close{background:var(--warn-bg);color:var(--warn)}
+.dday.today{background:var(--bad-bg);color:var(--bad)}
+.dday.past{background:#f0eeea;color:#9a948a}
+.appt-when{margin-top:8px;font-size:.82rem;color:#40504e;line-height:1.45}
+.appt-when b{font-weight:900;color:var(--ink)}
+.appt-qbtn{margin-top:9px;border:0;background:#f6f4ee;color:#4b5a58;border-radius:10px;padding:6px 10px;font-size:.72rem;font-weight:800}
+.q-list{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+.q-item{display:flex;gap:7px;font-size:.8rem;line-height:1.45;padding:5px 0;align-items:flex-start}
+.q-num{color:var(--teal);font-weight:900;flex:none}
+.q-add{display:flex;gap:6px;margin-top:7px}
+.q-add input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem}
+.q-add button{border:0;background:var(--teal);color:#fff;border-radius:10px;padding:8px 11px;font-size:.76rem;font-weight:900}
+.brief-btn{width:100%;margin-top:16px;background:#172524;color:#fff;border-radius:16px;padding:15px;font-size:.93rem;font-weight:900;border:0;box-shadow:0 6px 18px rgba(23,37,36,.22)}
+
+/* ---------- footer ---------- */
+.app-foot{padding:18px 16px 10px;text-align:center}
+.link-btn{border:0;background:transparent;color:#8a9492;font-size:.72rem;font-weight:800;text-decoration:underline;padding:6px}
+.app-foot .disclaimer{text-align:center;margin-top:6px}
+
+/* ---------- tabbar ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  padding:5px 6px calc(5px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;
+  box-shadow:0 -6px 20px rgba(23,37,36,.06);
+}
+.tabbar button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:14px;color:#8a9492;font-size:.67rem;font-weight:900}
+.tabbar .tico{font-size:1.24rem;line-height:1;filter:grayscale(1);opacity:.55}
+.tabbar button.on{color:var(--teal);background:var(--teal-soft)}
+.tabbar button.on .tico{filter:none;opacity:1}
+
+/* ---------- sheet / modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(16,32,30,.46);z-index:40;backdrop-filter:blur(2px)}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:480px;margin:0 auto;background:#fff;
+  border-radius:24px 24px 0 0;max-height:90vh;display:flex;flex-direction:column;
+  animation:up .26s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes up{from{transform:translateY(46px);opacity:.35}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:15px 18px 11px;border-bottom:1px solid var(--line);flex:none}
+.sheet-head h3{margin:0;font-size:1.02rem;letter-spacing:-.02em}
+.sheet-head button{margin-left:auto;border:0;background:#f1efea;width:32px;height:32px;border-radius:50%;font-size:.86rem;color:#5b6664;flex:none}
+.sheet-body{padding:14px 18px calc(22px + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.76rem;font-weight:900;color:#4b5a58;margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:1rem;background:#fff;color:var(--ink);
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.field-row{display:flex;gap:8px}
+.field-row .field{flex:1;margin-bottom:12px}
+.sheet-actions{display:flex;gap:8px;margin-top:16px}
+.sheet-actions .btn{flex:1}
+.cond-pick{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.cond-pick label{display:flex;align-items:center;gap:10px;background:#f8f6f1;border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;font-size:.9rem;font-weight:800}
+.cond-pick input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.cond-pick small{margin-left:auto;color:var(--muted);font-size:.72rem;font-weight:600}
+
+/* ---------- timer ---------- */
+.timer-wrap{text-align:center;padding:4px 0 0}
+.ring{position:relative;width:200px;height:200px;margin:8px auto 0}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%;display:block}
+.ring .bg{fill:none;stroke:#eee9df;stroke-width:11}
+.ring .fg{fill:none;stroke:var(--teal);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.timer-num{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.timer-num.done{color:var(--bad);font-size:2.1rem;line-height:1.2;padding:0 18px}
+.timer-hint{font-size:.82rem;color:var(--muted);margin:12px 0 0;line-height:1.5}
+.timer-btns{display:flex;gap:8px;margin-top:16px}
+.timer-btns .btn{flex:1}
+.timer-list{margin-top:18px;text-align:left;border-top:1px dashed var(--line);padding-top:12px}
+.timer-list h4{margin:0 0 6px;font-size:.76rem;color:var(--muted);letter-spacing:.02em}
+.timer-list .ti{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:.86rem;font-weight:800}
+.timer-list .ti .dot{width:22px;height:22px;border-radius:50%;background:var(--teal-soft);color:var(--teal-d);display:grid;place-items:center;font-size:.68rem;font-weight:900;flex:none}
+.float-timer{
+  position:fixed;right:max(14px,calc((100vw - 480px)/2 + 14px));bottom:calc(98px + env(safe-area-inset-bottom));z-index:35;
+  background:var(--teal);color:#fff;border:0;border-radius:999px;padding:10px 14px;font-size:.8rem;font-weight:900;
+  box-shadow:0 6px 18px rgba(15,118,110,.35);font-variant-numeric:tabular-nums;
+}
+
+/* ---------- brief ---------- */
+.brief-ov{position:fixed;inset:0;z-index:50;background:#efece5;overflow:auto;-webkit-overflow-scrolling:touch}
+.brief-top{
+  position:sticky;top:0;display:flex;gap:6px;align-items:center;padding:9px 12px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  max-width:720px;margin:0 auto;z-index:2;
+}
+.brief-top .seg2{display:inline-flex;background:#f1efea;border-radius:999px;padding:3px;gap:2px}
+.brief-top .seg2 button{border:0;background:transparent;color:#5b6664;font-size:.74rem;font-weight:900;padding:6px 9px;border-radius:999px}
+.brief-top .seg2 button.on{background:#fff;color:var(--teal-d);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.brief-top .sp{margin-left:auto}
+.icon-btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:.74rem;font-weight:900;color:#3d4b49}
+.brief-paper{max-width:720px;margin:0 auto;background:#fff;padding:24px 20px 40px;min-height:100%;box-shadow:0 0 40px rgba(23,37,36,.08)}
+.bp-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--teal-d);padding-bottom:12px;gap:10px}
+.bp-brand{font-size:.7rem;font-weight:900;color:var(--teal-d);letter-spacing:.06em}
+.bp-title{font-size:1.28rem;font-weight:900;margin:5px 0 0;letter-spacing:-.03em;line-height:1.25}
+.bp-meta{font-size:.68rem;color:#6c7b79;text-align:right;line-height:1.6;flex:none}
+.bp-meta b{color:var(--ink)}
+.bp-sec{margin-top:17px}
+.bp-sec h4{font-size:.74rem;font-weight:900;color:var(--teal-d);margin:0 0 7px;display:flex;gap:6px;align-items:center;letter-spacing:.02em}
+.bp-conds{display:flex;flex-wrap:wrap;gap:6px}
+.bp-cond{border:1.5px solid var(--teal-d);color:var(--teal-d);border-radius:999px;padding:4px 10px;font-size:.73rem;font-weight:900}
+.bp-table{width:100%;border-collapse:collapse;font-size:.72rem}
+.bp-table th{background:#f3f6f5;text-align:left;padding:6px 6px;border-bottom:1px solid #dde5e3;font-size:.66rem;color:#4b5a58;font-weight:900}
+.bp-table td{padding:6px;border-bottom:1px solid #eef1f0;vertical-align:top;line-height:1.4}
+.bp-table td.n{color:#6c7b79;white-space:nowrap;font-size:.68rem}
+.bp-adh{display:flex;align-items:baseline;gap:8px}
+.bp-adh b{font-size:1.5rem;font-weight:900;letter-spacing:-.02em;color:var(--teal-d)}
+.bp-adh span{font-size:.7rem;color:#6c7b79}
+.bp-bar{height:10px;background:#eef1f0;border-radius:999px;overflow:hidden;margin-top:6px}
+.bp-bar>div{height:100%;background:linear-gradient(90deg,#16a394,#0f766e)}
+.bp-note{font-size:.62rem;color:#9aa4a2;margin-top:5px}
+.bp-q{margin:6px 0 0;padding-left:17px;font-size:.76rem;line-height:1.55}
+.bp-q li{margin:4px 0}
+.bp-qgroup{margin-top:8px}
+.bp-qgroup .dept{font-size:.7rem;font-weight:900;color:#4b5a58;background:#f6f4ee;display:inline-block;padding:2px 7px;border-radius:6px}
+.bp-foot{margin-top:22px;border-top:1px dashed #cfd8d6;padding-top:10px;font-size:.62rem;color:#8a9492;line-height:1.6}
+.bp-sign{display:flex;justify-content:space-between;margin-top:18px;font-size:.66rem;color:#9aa4a2}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(6px);bottom:calc(96px + env(safe-area-inset-bottom));
+  background:#172524;color:#fff;padding:10px 16px;border-radius:999px;font-size:.8rem;font-weight:800;
+  z-index:60;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:86vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- parent mode ---------- */
+body.parent{--bg:#fff;background:#fff;font-size:18px}
+body.parent .app{background:#fff}
+body.parent .hero{background:#073f3b;border-radius:0 0 22px 22px}
+body.parent .brand-txt strong{font-size:1.2rem}
+body.parent .seg button{font-size:.82rem;padding:8px 10px}
+body.parent .mode-seg button{font-size:.9rem;padding:10px 6px}
+body.parent .hero .chip{font-size:.86rem;padding:7px 12px}
+body.parent .cond-bar{flex-wrap:wrap;overflow:visible}
+body.parent .cond-bar .chips{flex-wrap:wrap}
+body.parent #condAdd{display:none}
+body.parent .sec-head h2{font-size:1.34rem}
+body.parent .sec-head p{font-size:.94rem;color:#5b6664}
+body.parent .searchbar input{font-size:1.12rem;padding:16px 14px}
+body.parent .btn{font-size:1.02rem;padding:15px 16px}
+body.parent .pchip{font-size:.95rem;padding:10px 14px}
+body.parent .empty-title{font-size:1.05rem}
+body.parent .v-label{font-size:1.85rem}
+body.parent .v-name{font-size:1.12rem}
+body.parent .cond-txt strong{font-size:1rem}
+body.parent .cond-txt span{font-size:.95rem}
+body.parent .badge{font-size:.8rem;padding:6px 10px}
+body.parent #addMedBtn{display:none}
+body.parent .med-name{font-size:1.06rem}
+body.parent .med-meta{font-size:.86rem}
+body.parent .take-btn{font-size:.92rem;padding:11px 12px}
+body.parent .appt-dept{font-size:1.05rem}
+body.parent .appt-when{font-size:.98rem}
+body.parent .dday{font-size:.86rem}
+body.parent .q-item{font-size:.94rem}
+body.parent .tabbar button{font-size:.78rem}
+body.parent .tabbar .tico{font-size:1.45rem}
+body.parent .big-med .med-name{font-size:1.5rem}
+body.parent .big-take{height:78px;font-size:1.32rem}
+body.parent .timer-hint{font-size:.95rem}
+body.parent .disclaimer{font-size:.72rem}
+
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important;padding:0}
+  body>*{display:none!important}
+  .brief-ov{position:static;display:block!important;background:#fff!important;overflow:visible}
+  .brief-top{display:none!important}
+  .brief-paper{box-shadow:none;padding:0;max-width:none;min-height:0;background:#fff!important}
+}
+@media (min-width:520px){
+  body{background:#e9e5dc}
+  .app{box-shadow:0 0 60px rgba(23,37,36,.12)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="logo">🩺</div>
+        <div class="brand-txt">
+          <strong data-i18n="brand">케어브릿지</strong>
+          <span data-i18n="tagline">가족 건강 파트너</span>
+        </div>
+      </div>
+      <div class="seg" id="langSeg" role="group" aria-label="Language">
+        <button type="button" data-lang="ko" class="on">🇰🇷 한국어</button>
+        <button type="button" data-lang="en">🇺🇸 EN</button>
+      </div>
+    </div>
+    <div class="seg mode-seg" id="modeSeg" role="group" aria-label="Mode">
+      <button type="button" data-mode="child" class="on">👨‍👩‍👧 <span data-i18n="mode_child">자녀 관리 모드</span></button>
+      <button type="button" data-mode="parent">👵 <span data-i18n="mode_parent">부모님 큰 글씨</span></button>
+    </div>
+    <div class="cond-bar">
+      <span class="cond-cap" data-i18n="managing">관리 중</span>
+      <div id="condChips" class="chips"></div>
+      <button type="button" id="condAdd" class="chip add" aria-label="질환 추가">＋</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel show" id="panel-food">
+      <div class="sec-head">
+        <h2><span class="ico">🥗</span><span data-i18n="food_title">음식 · 성분 판독기</span></h2>
+        <p data-i18n="food_sub">관리 중인 질환을 한 번에 비교해 드려요</p>
+      </div>
+      <form id="foodForm" class="searchbar" autocomplete="off">
+        <input id="foodInput" type="text" placeholder="음식 이름을 입력하세요 (예: 바나나)" data-i18n-ph="food_ph" aria-label="음식 이름">
+        <button type="submit" class="btn primary" data-i18n="check_btn">확인</button>
+      </form>
+      <button type="button" id="scanBtn" class="scan-btn">
+        <span>📷</span><span data-i18n="scan_btn">사진/성분표 스캔 체험</span><span class="scan-badge">DEMO</span>
+      </button>
+      <div class="quick">
+        <div class="quick-cap" data-i18n="quick">빠른 선택</div>
+        <div id="presetChips" class="chips wrap"></div>
+      </div>
+      <div id="foodEmpty" class="empty">
+        <div class="empty-emoji">🍽️</div>
+        <div class="empty-title" data-i18n-html="empty_title">음식 이름을 입력하거나<br>아래에서 골라 보세요</div>
+        <div class="empty-sub" data-i18n="empty_sub">설탕 · 나트륨 · 카페인을 질환별로 나눠 알려드려요</div>
+      </div>
+      <div id="foodResult" hidden></div>
+      <div id="recentBlock" class="recent-block" hidden>
+        <h3 data-i18n="recent">최근 확인한 음식</h3>
+        <div id="recentList"></div>
+      </div>
+      <p class="disclaimer" data-i18n="disclaimer">데모용 프로토타입입니다. 의학적 진단이 아니며, 복약·식이는 담당 의사·약사와 상담하세요.</p>
+    </section>
+
+    <section class="panel" id="panel-meds">
+      <div class="sec-head row">
+        <h2><span class="ico">💊</span><span data-i18n="meds_title">약 · 안약 복용 시간표</span></h2>
+        <button type="button" id="addMedBtn" class="mini-btn" data-i18n="add_med">＋ 약 추가</button>
+      </div>
+      <div id="medsBody"></div>
+      <p class="disclaimer" data-i18n="disclaimer">데모용 프로토타입입니다. 의학적 진단이 아니며, 복약·식이는 담당 의사·약사와 상담하세요.</p>
+    </section>
+
+    <section class="panel" id="panel-appts">
+      <div class="sec-head row">
+        <h2><span class="ico">🏥</span><span data-i18n="appts_title">병원 검진 일정</span></h2>
+        <button type="button" id="addApptBtn" class="mini-btn" data-i18n="add_appt">＋ 일정 추가</button>
+      </div>
+      <div id="apptList"></div>
+      <button type="button" id="briefBtn" class="brief-btn" data-i18n="brief_btn">📄 진료용 1장 요약서 보기</button>
+      <p class="disclaimer" data-i18n="disclaimer">데모용 프로토타입입니다. 의학적 진단이 아니며, 복약·식이는 담당 의사·약사와 상담하세요.</p>
+    </section>
+  </main>
+
+  <footer class="app-foot">
+    <button type="button" id="resetBtn" class="link-btn" data-i18n="reset">데모 데이터 초기화</button>
+    <p class="disclaimer" data-i18n="footer_note">CareBridge MVP · 어머님(60대 후반) 가상 프로필로 만든 데모입니다. 실명·연락처는 쓰지 않았습니다.</p>
+  </footer>
+
+  <nav class="tabbar" role="tablist">
+    <button type="button" data-tab="food" class="on" role="tab"><span class="tico">🥗</span><span data-i18n="tab_food">음식 판독</span></button>
+    <button type="button" data-tab="meds" role="tab"><span class="tico">💊</span><span data-i18n="tab_meds">약 시간표</span></button>
+    <button type="button" data-tab="appts" role="tab"><span class="tico">🏥</span><span data-i18n="tab_appts">검진 일정</span></button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true">
+  <div class="sheet-head"><h3 id="sheetTitle"></h3><button type="button" id="sheetClose" aria-label="닫기">✕</button></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<div class="brief-ov" id="briefOv" hidden>
+  <div class="brief-top">
+    <div class="seg2" id="briefLangSeg">
+      <button type="button" data-blang="ko" class="on">한국어</button>
+      <button type="button" data-blang="en">English</button>
+    </div>
+    <div class="sp"></div>
+    <button type="button" class="icon-btn" id="briefPrint" data-i18n="print">인쇄</button>
+    <button type="button" class="icon-btn" id="briefClose" data-i18n="close">닫기</button>
+  </div>
+  <div class="brief-paper" id="briefPaper"></div>
+</div>
+
+<button type="button" class="float-timer" id="floatTimer" hidden>⏱ 05:00</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CareBridge MVP — single-file demo prototype
+   Demo profile only: "Mother · late 60s". No real personal data.
+   ============================================================ */
+(function(){
+'use strict';
+
+/* ---------------- i18n ---------------- */
+var STR = {
+  ko:{
+    brand:'케어브릿지', tagline:'가족 건강 파트너',
+    mode_child:'자녀 관리 모드', mode_parent:'부모님 큰 글씨',
+    managing:'관리 중',
+    tab_food:'음식 판독', tab_meds:'약 시간표', tab_appts:'검진 일정',
+    food_title:'음식 · 성분 판독기', food_sub:'관리 중인 질환을 한 번에 비교해 드려요',
+    food_ph:'음식 이름을 입력하세요 (예: 바나나)', check_btn:'확인',
+    scan_btn:'사진/성분표 스캔 체험', quick:'빠른 선택',
+    empty_title:'음식 이름을 입력하거나<br>아래에서 골라 보세요',
+    empty_sub:'설탕 · 나트륨 · 카페인을 질환별로 나눠 알려드려요',
+    recent:'최근 확인한 음식',
+    disclaimer:'데모용 프로토타입입니다. 의학적 진단이 아니며, 복약·식이는 담당 의사·약사와 상담하세요.',
+    meds_title:'약 · 안약 복용 시간표', add_med:'＋ 약 추가',
+    appts_title:'병원 검진 일정', add_appt:'＋ 일정 추가',
+    brief_btn:'📄 진료용 1장 요약서 보기',
+    print:'인쇄', close:'닫기',
+    reset:'데모 데이터 초기화',
+    footer_note:'CareBridge MVP · 어머님(60대 후반) 가상 프로필로 만든 데모입니다. 실명·연락처는 쓰지 않았습니다.'
+  },
+  en:{
+    brand:'CareBridge', tagline:'Family care companion',
+    mode_child:'Family mode', mode_parent:'Senior large text',
+    managing:'Managing',
+    tab_food:'Food', tab_meds:'Meds', tab_appts:'Visits',
+    food_title:'Food & Label Checker', food_sub:'Checked against every condition at once',
+    food_ph:'Type a food (e.g. banana)', check_btn:'Check',
+    scan_btn:'Try photo / label scan', quick:'Quick picks',
+    empty_title:'Type a food name<br>or pick one below',
+    empty_sub:'Sugar, sodium and caffeine split by condition',
+    recent:'Recently checked',
+    disclaimer:'Demo prototype. Not medical advice — confirm diet and medication with your doctor or pharmacist.',
+    meds_title:'Medication & Eye Drop Timeline', add_med:'＋ Add med',
+    appts_title:'Appointments', add_appt:'＋ Add visit',
+    brief_btn:'📄 1-Page Doctor Visit Brief',
+    print:'Print', close:'Close',
+    reset:'Reset demo data',
+    footer_note:'CareBridge MVP · demo profile "Mother, late 60s". No real names or contact details.'
+  }
+};
+
+var lang = 'ko';
+var MODE_PARENT = false;
+function L(ko,en){ return lang==='ko' ? ko : en; }
+function T(key){ return (STR[lang] && STR[lang][key]) || STR.ko[key] || key; }
+
+/* ---------------- static data ---------------- */
+var CONDITIONS = [
+  {id:'diabetes',    ko:'당뇨',        en:'Diabetes',           ico:'🩸'},
+  {id:'hypertension',ko:'고혈압',      en:'Hypertension',       ico:'🫀'},
+  {id:'glaucoma',    ko:'백내장·녹내장', en:'Cataract & Glaucoma', ico:'👁️'},
+  {id:'lipid',       ko:'고지혈증',    en:'High cholesterol',   ico:'🧬'},
+  {id:'kidney',      ko:'신장질환',    en:'Kidney disease',     ico:'🫘'},
+  {id:'heart',       ko:'심장·혈전',   en:'Heart & clot risk',  ico:'❤️'},
+  {id:'gout',        ko:'통풍',        en:'Gout',               ico:'🦶'},
+  {id:'osteo',       ko:'골다공증',    en:'Osteoporosis',       ico:'🦴'}
+];
+
+var SLOTS = [
+  {id:'wake',    ko:'기상 직후',  en:'On waking',        time:'07:00', ico:'🌅'},
+  {id:'before',  ko:'아침 식전',  en:'Before breakfast', time:'07:30', ico:'🍽️'},
+  {id:'after',   ko:'아침 식후',  en:'After breakfast',  time:'08:30', ico:'☀️'},
+  {id:'evening', ko:'저녁',       en:'Evening',          time:'19:00', ico:'🌆'},
+  {id:'bed',     ko:'취침 전',    en:'Before bed',       time:'22:30', ico:'🌙'}
+];
+
+var DEPTS = [
+  {id:'internal', ko:'내과 · 당화혈색소', en:'Internal medicine · HbA1c', ico:'🩸'},
+  {id:'eye',      ko:'안과 · 안압검사',   en:'Ophthalmology · eye pressure', ico:'👁️'},
+  {id:'checkup',  ko:'정기검진',          en:'Annual checkup', ico:'🏥'},
+  {id:'dental',   ko:'치과',              en:'Dental', ico:'🦷'},
+  {id:'other',    ko:'기타',              en:'Other', ico:'📋'}
+];
+
+/* Food dictionary: tags drive the per-condition rules below.
+   tags: sugar-high, fruit-sweet, refined-carb, whole-carb, fiber-high, protein-high,
+   sat-fat, fried, sodium-high, sodium-medium, potassium-high, calcium-high,
+   caffeine-high, caffeine-low, alcohol, grapefruit, licorice, vitamin-k-high,
+   lutein, omega3, purine-high, fluid-large, processed */
+var FOODS = [
+  {id:'banana', ko:'바나나', en:'Banana', ico:'🍌', aliases:['바나나','banana','bananas'], tags:['fruit-sweet','potassium-high','fiber-high']},
+  {id:'grapefruit', ko:'자몽주스', en:'Grapefruit juice', ico:'🍊', aliases:['자몽주스','자몽','grapefruit juice','grapefruit'], tags:['grapefruit','sugar-high']},
+  {id:'oatmeal', ko:'오트밀', en:'Oatmeal', ico:'🥣', aliases:['오트밀','귀리죽','귀리','oatmeal','oats','porridge'], tags:['whole-carb','fiber-high']},
+  {id:'brownRice', ko:'현미밥', en:'Brown rice', ico:'🍚', aliases:['현미밥','현미','brown rice'], tags:['whole-carb','fiber-high']},
+  {id:'whiteRice', ko:'흰쌀밥', en:'White rice', ico:'🍚', aliases:['흰쌀밥','쌀밥','흰밥','white rice','rice'], tags:['refined-carb']},
+  {id:'boneSoup', ko:'곰탕·설렁탕', en:'Beef bone soup', ico:'🍲', aliases:['곰탕','설렁탕','사골국','곰국','beef bone soup','bone broth','seolleongtang'], tags:['sodium-high','protein-high','sat-fat']},
+  {id:'soyMilk', ko:'두유', en:'Soy milk', ico:'🥛', aliases:['두유','콩국','soy milk','soymilk'], tags:['protein-high','fiber-high']},
+  {id:'avocado', ko:'아보카도', en:'Avocado', ico:'🥑', aliases:['아보카도','avocado'], tags:['fiber-high','potassium-high']},
+  {id:'whiteBread', ko:'흰빵', en:'White bread', ico:'🍞', aliases:['흰빵','식빵','흰식빵','white bread','bread'], tags:['refined-carb','sodium-medium']},
+  {id:'saltedNuts', ko:'소금 땅콩', en:'Salted nuts', ico:'🥜', aliases:['소금땅콩','짠땅콩','소금견과','salted nuts','salted peanuts','salted almonds'], tags:['sodium-high','sat-fat','protein-high']},
+  {id:'kimchi', ko:'김치', en:'Kimchi', ico:'🥬', aliases:['김치','배추김치','kimchi'], tags:['sodium-high','fiber-high']},
+  {id:'ramen', ko:'라면', en:'Ramen', ico:'🍜', aliases:['라면','컵라면','ramen','ramyun','instant noodles'], tags:['sodium-high','refined-carb','sat-fat','processed']},
+  {id:'coffee', ko:'커피', en:'Coffee', ico:'☕', aliases:['커피','아메리카노','라떼','coffee','americano','latte','espresso'], tags:['caffeine-high']},
+  {id:'greenTea', ko:'녹차', en:'Green tea', ico:'🍵', aliases:['녹차','green tea','tea'], tags:['caffeine-low','lutein']},
+  {id:'spinach', ko:'시금치', en:'Spinach', ico:'🥬', aliases:['시금치','spinach'], tags:['vitamin-k-high','lutein','potassium-high']},
+  {id:'kale', ko:'케일', en:'Kale', ico:'🥬', aliases:['케일','kale'], tags:['vitamin-k-high','lutein']},
+  {id:'sweetPotato', ko:'고구마', en:'Sweet potato', ico:'🍠', aliases:['고구마','sweet potato'], tags:['whole-carb','fiber-high','potassium-high']},
+  {id:'apple', ko:'사과', en:'Apple', ico:'🍎', aliases:['사과','apple'], tags:['fruit-sweet','fiber-high']},
+  {id:'watermelon', ko:'수박', en:'Watermelon', ico:'🍉', aliases:['수박','watermelon'], tags:['fluid-large','fruit-sweet']},
+  {id:'grapes', ko:'포도', en:'Grapes', ico:'🍇', aliases:['포도','grapes','grape'], tags:['fruit-sweet','potassium-high']},
+  {id:'yogurt', ko:'요거트', en:'Yogurt', ico:'🥣', aliases:['요거트','요구르트','yogurt','yoghurt'], tags:['protein-high','calcium-high']},
+  {id:'milk', ko:'우유', en:'Milk', ico:'🥛', aliases:['우유','milk'], tags:['protein-high','calcium-high']},
+  {id:'cheese', ko:'치즈', en:'Cheese', ico:'🧀', aliases:['치즈','cheese'], tags:['sat-fat','sodium-high','calcium-high']},
+  {id:'tofu', ko:'두부', en:'Tofu', ico:'🍲', aliases:['두부','tofu'], tags:['protein-high','calcium-high']},
+  {id:'egg', ko:'계란', en:'Egg', ico:'🥚', aliases:['계란','달걀','egg','eggs'], tags:['protein-high','lutein']},
+  {id:'salmon', ko:'연어', en:'Salmon', ico:'🐟', aliases:['연어','salmon'], tags:['omega3','protein-high']},
+  {id:'mackerel', ko:'고등어', en:'Mackerel', ico:'🐟', aliases:['고등어','mackerel'], tags:['omega3','protein-high','purine-high']},
+  {id:'cola', ko:'콜라', en:'Cola', ico:'🥤', aliases:['콜라','사이다','탄산음료','cola','coke','soda'], tags:['sugar-high','caffeine-high']},
+  {id:'orangeJuice', ko:'오렌지주스', en:'Orange juice', ico:'🍊', aliases:['오렌지주스','orange juice'], tags:['sugar-high','potassium-high']},
+  {id:'tomatoJuice', ko:'토마토주스', en:'Tomato juice', ico:'🍅', aliases:['토마토주스','tomato juice'], tags:['sodium-medium','potassium-high']},
+  {id:'cereal', ko:'시리얼', en:'Cereal', ico:'🥣', aliases:['시리얼','콘플레이크','cereal','cornflakes'], tags:['refined-carb','sugar-high']},
+  {id:'granola', ko:'그래놀라바', en:'Granola bar', ico:'🍫', aliases:['그래놀라','그래놀라바','에너지바','granola','granola bar'], tags:['sugar-high','sat-fat']},
+  {id:'ham', ko:'햄·소시지', en:'Ham & sausage', ico:'🥓', aliases:['햄','소시지','베이컨','핫도그','ham','sausage','bacon','hot dog'], tags:['processed','sodium-high','sat-fat','protein-high']},
+  {id:'pizza', ko:'피자', en:'Pizza', ico:'🍕', aliases:['피자','pizza'], tags:['refined-carb','sat-fat','sodium-high','processed']},
+  {id:'burger', ko:'햄버거', en:'Hamburger', ico:'🍔', aliases:['햄버거','버거','hamburger','burger'], tags:['refined-carb','sat-fat','sodium-high','processed']},
+  {id:'cannedSoup', ko:'캔수프', en:'Canned soup', ico:'🥫', aliases:['캔수프','크림수프','canned soup','cream soup'], tags:['sodium-high','processed']},
+  {id:'seaweedSoup', ko:'미역국', en:'Seaweed soup', ico:'🍲', aliases:['미역국','seaweed soup'], tags:['sodium-medium','calcium-high']},
+  {id:'soybeanSoup', ko:'된장국', en:'Soybean paste soup', ico:'🍲', aliases:['된장국','된장찌개','miso soup','soybean paste soup'], tags:['sodium-high']},
+  {id:'licoriceTea', ko:'감초차', en:'Licorice tea', ico:'🍵', aliases:['감초차','감초','licorice tea','licorice'], tags:['licorice']},
+  {id:'alcohol', ko:'술 (소주·맥주)', en:'Alcohol (soju/beer)', ico:'🍶', aliases:['소주','맥주','와인','술','soju','beer','wine','alcohol'], tags:['alcohol']},
+  {id:'energyDrink', ko:'에너지드링크', en:'Energy drink', ico:'⚡', aliases:['에너지드링크','에너지음료','energy drink','energy drinks'], tags:['caffeine-high','sugar-high']},
+  {id:'tteokbokki', ko:'떡볶이', en:'Tteokbokki', ico:'🍡', aliases:['떡볶이','떡','tteokbokki','rice cake'], tags:['refined-carb','sodium-high','sugar-high']},
+  {id:'friedChicken', ko:'치킨·튀김', en:'Fried chicken', ico:'🍗', aliases:['치킨','튀김','후라이드','fried chicken','french fries','fries'], tags:['fried','sat-fat','sodium-high','protein-high']},
+  {id:'pickle', ko:'단무지·장아찌', en:'Pickles', ico:'🥒', aliases:['단무지','장아찌','피클','pickle','pickles'], tags:['sodium-high']},
+  {id:'sweets', ko:'초콜릿·케이크', en:'Sweets & cake', ico:'🍫', aliases:['초콜릿','사탕','아이스크림','케이크','쿠키','chocolate','candy','ice cream','cake','cookie'], tags:['sugar-high','sat-fat']}
+];
+
+var PRESETS = ['banana','grapefruit','oatmeal','brownRice','boneSoup','soyMilk','avocado','whiteBread','saltedNuts','kimchi','coffee'];
+
+var KEYWORDS = [
+  {re:/자몽|grapefruit/, tags:['grapefruit']},
+  {re:/감초|licorice/, tags:['licorice']},
+  {re:/주스|juice|스무디|smoothie/, tags:['sugar-high']},
+  {re:/콜라|사이다|탄산|cola|soda|sparkling/, tags:['sugar-high','caffeine-high']},
+  {re:/커피|coffee|에스프레소|espresso|라떼|latte/, tags:['caffeine-high']},
+  {re:/에너지|energy/, tags:['caffeine-high','sugar-high']},
+  {re:/술|소주|맥주|와인|beer|wine|soju|alcohol|whisk/, tags:['alcohol']},
+  {re:/국|탕|찌개|soup|stew|broth|라면|우동|noodle|면/, tags:['sodium-high']},
+  {re:/김치|장아찌|젓갈|kimchi|pickle|salted|짠/, tags:['sodium-high']},
+  {re:/빵|bread|bagel|베이글|케이크|cake|쿠키|cookie|pastry|크루아상/, tags:['refined-carb','sugar-high']},
+  {re:/밥|rice|죽|porridge/, tags:['refined-carb']},
+  {re:/떡|tteok|rice cake/, tags:['refined-carb']},
+  {re:/튀김|치킨|fried|fries|tempura/, tags:['fried','sat-fat']},
+  {re:/소시지|햄|베이컨|sausage|ham|bacon|핫도그|hot ?dog/, tags:['processed','sodium-high','sat-fat']},
+  {re:/치즈|cheese|버터|butter|크림|cream/, tags:['sat-fat','sodium-high']},
+  {re:/과일|fruit|사과|배|복숭아|peach|망고|mango|berry|베리/, tags:['fruit-sweet']},
+  {re:/차|tea/, tags:['caffeine-low']},
+  {re:/우유|milk|요거트|yogurt|요구르트/, tags:['protein-high','calcium-high']},
+  {re:/고기|meat|소고기|돼지|beef|pork|닭|chicken|양고기|lamb/, tags:['protein-high','sat-fat']},
+  {re:/생선|fish|연어|salmon|고등어|참치|tuna|새우|shrimp/, tags:['omega3','protein-high']},
+  {re:/채소|vegetable|나물|시금치|spinach|케일|kale|브로콜리|broccoli/, tags:['lutein','fiber-high']},
+  {re:/견과|nut|아몬드|almond|호두|walnut|땅콩|peanut/, tags:['protein-high','sat-fat']},
+  {re:/달콤|sweet|sugar|설탕|사탕|candy|초콜릿|chocolate|아이스크림|ice ?cream/, tags:['sugar-high']},
+  {re:/두부|tofu|콩|bean|렌틸|lentil/, tags:['protein-high','fiber-high']}
+];
+
+var VERDICT = {
+  safe:    {ko:'권장', en:'Safe',    ico:'✅'},
+  caution: {ko:'주의', en:'Caution', ico:'⚠️'},
+  avoid:   {ko:'피하기', en:'Avoid',  ico:'🚫'}
+};
+var RANK = {safe:0, caution:1, avoid:2};
+
+/* ---------------- helpers ---------------- */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function dkey(d){ d = d || new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function dkeyOffset(n){
+  var d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n);
+  return dkey(d);
+}
+function addDaysISO(n){
+  var d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n);
+  return dkey(d);
+}
+function parseDate(s){
+  var p = String(s).split('-').map(Number);
+  return new Date(p[0], (p[1]||1)-1, p[2]||1);
+}
+var WD_KO = ['일','월','화','수','목','금','토'];
+var WD_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var MO_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(s, withYear){
+  var d = parseDate(s);
+  if(lang==='ko') return (withYear? d.getFullYear()+'년 ' : '') + (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + WD_KO[d.getDay()] + ')';
+  return (withYear? d.getFullYear()+' ' : '') + MO_EN[d.getMonth()] + ' ' + d.getDate() + ' (' + WD_EN[d.getDay()] + ')';
+}
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function todayLong(){
+  var d = new Date();
+  if(lang==='ko') return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD_KO[d.getDay()]+'요일';
+  return WD_EN[d.getDay()]+', '+MO_EN[d.getMonth()]+' '+d.getDate();
+}
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+}
+
+/* ---------------- default state ---------------- */
+function ddayInfo(dateStr){
+  var t = new Date(); t.setHours(0,0,0,0);
+  var d = parseDate(dateStr);
+  var diff = Math.round((d - t) / 86400000);
+  if(diff === 0) return {n:0, label:'D-DAY', cls:'today'};
+  if(diff > 0) return {n:diff, label:'D-'+diff, cls: diff<=3 ? 'close' : (diff<=7 ? 'soon' : '')};
+  return {n:diff, label:'D+'+Math.abs(diff), cls:'past'};
+}
+
+function defaultState(){
+  var meds = [
+    {id:'m1', ko:'암로디핀 5mg', en:'Amlodipine 5mg', doseKo:'1정', doseEn:'1 tablet', slot:'wake', type:'pill', noteKo:'혈압약 · 매일 같은 시간', noteEn:'Blood pressure · same time daily'},
+    {id:'m1b', ko:'아스피린 100mg', en:'Aspirin 100mg', doseKo:'1정', doseEn:'1 tablet', slot:'before', type:'pill', noteKo:'혈전 예방 · 아침 식전', noteEn:'Clot prevention · before breakfast'},
+    {id:'m2', ko:'메트포르민 500mg', en:'Metformin 500mg', doseKo:'1정', doseEn:'1 tablet', slot:'after', type:'pill', noteKo:'당뇨약 · 식후 30분', noteEn:'Diabetes · 30 min after eating'},
+    {id:'m3', ko:'메트포르민 500mg', en:'Metformin 500mg', doseKo:'1정', doseEn:'1 tablet', slot:'evening', type:'pill', noteKo:'당뇨약 · 저녁 식후', noteEn:'Diabetes · after dinner'},
+    {id:'m4', ko:'라타노프로스트 안약', en:'Latanoprost drops', doseKo:'1방울', doseEn:'1 drop', slot:'bed', type:'eye', noteKo:'녹내장 안약 A · 양쪽 눈', noteEn:'Glaucoma drop A · both eyes'},
+    {id:'m5', ko:'티몰롤 안약', en:'Timolol drops', doseKo:'1방울', doseEn:'1 drop', slot:'bed', type:'eye', noteKo:'녹내장 안약 B · A 넣고 5분 뒤', noteEn:'Glaucoma drop B · 5 min after A'}
+  ];
+  var taken = {};
+  for(var i=7; i>=1; i--){
+    var k = dkeyOffset(-i);
+    taken[k] = {};
+    for(var j=0; j<meds.length; j++){
+      if((i===2 && j===4) || (i===5 && j===1)) continue; // demo: a couple of missed doses
+      taken[k][meds[j].id] = 'done';
+    }
+  }
+  return {
+    version:1,
+    lang:'ko',
+    mode:'child',
+    active:['diabetes','hypertension','glaucoma'],
+    meds: meds,
+    taken: taken,
+    foods: [],
+    appts: [
+      {id:'a1', dept:'internal', hospitalKo:'서울성북내과', hospitalEn:'Seoul Seongbuk Clinic', date: addDaysISO(3), time:'09:30',
+       qs:[{ko:'당화혈색소가 7.2%인데 약을 바꿔야 할까요?', en:'My HbA1c is 7.2% — should my medication change?'},
+           {ko:'저녁에 발이 저린데 당뇨 신경병증인가요?', en:'My feet tingle at night — is it diabetic neuropathy?'}]},
+      {id:'a2', dept:'eye', hospitalKo:'밝은눈안과', hospitalEn:'Bright Eye Clinic', date: addDaysISO(10), time:'14:00',
+       qs:[{ko:'안압이 18인데 녹내장이 진행될 위험이 있나요?', en:'My eye pressure is 18 — is my glaucoma progressing?'},
+           {ko:'안약 두 종류를 넣는데 순서와 5분 간격이 맞나요?', en:'I use two drops — is the order and 5-minute gap right?'}]},
+      {id:'a3', dept:'checkup', hospitalKo:'성북건강검진센터', hospitalEn:'Seongbuk Health Check Center', date: addDaysISO(24), time:'10:00',
+       qs:[{ko:'당뇨·혈압약을 오래 먹는데 신장·간 검사도 같이 봐야 하나요?', en:'I take diabetes and BP meds long-term — should we also check kidneys and liver?'}]}
+    ]
+  };
+}
+
+var STORE_KEY = 'carebridge.mvp.v1';
+var state;
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s && s.meds && s.appts){ if(!s.foods) s.foods = []; return s; }
+    }
+  }catch(e){}
+  return defaultState();
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------------- food rules ---------------- */
+function has(tags, t){ return tags.indexOf(t) !== -1; }
+
+var EVAL = {
+  diabetes: function(tags){
+    if(has(tags,'sugar-high')) return {level:'avoid', ko:'당류가 많아 혈당이 급하게 오릅니다.', en:'High sugar — blood glucose spikes fast.'};
+    if(has(tags,'refined-carb')) return {level:'caution', ko:'정제 탄수화물이라 혈당이 빨리 오릅니다. 양을 줄이세요.', en:'Refined carbs raise glucose quickly — keep the portion small.'};
+    if(has(tags,'fruit-sweet')) return {level:'caution', ko:'과일 당이 있어 한 번에 한 조각(한 줌)만 드세요.', en:'Natural fruit sugar — one piece or a small handful at a time.'};
+    if(has(tags,'whole-carb')) return {level:'safe', ko:'천천히 오르는 탄수화물이라 혈당에 무난해요. 한 공기까지.', en:'Slow-release carbs — fine up to one bowl.'};
+    if(has(tags,'fiber-high')) return {level:'safe', ko:'식이섬유가 혈당 상승을 완만하게 해요.', en:'Fiber slows the glucose rise.'};
+    if(has(tags,'protein-high')) return {level:'safe', ko:'단백질은 혈당을 거의 올리지 않아요.', en:'Protein barely moves blood glucose.'};
+    if(has(tags,'alcohol')) return {level:'caution', ko:'술은 혈당을 떨어뜨릴 수 있어 공복엔 피하세요.', en:'Alcohol can drop glucose — avoid it on an empty stomach.'};
+    return {level:'safe', ko:'혈당에 큰 영향은 없어요. 양만 조절하세요.', en:'Little effect on glucose — just watch the portion.'};
+  },
+  hypertension: function(tags){
+    if(has(tags,'licorice')) return {level:'avoid', ko:'감초는 혈압을 올리고 칼륨을 떨어뜨려요.', en:'Licorice raises blood pressure and depletes potassium.'};
+    if(has(tags,'sodium-high')) return {level:'avoid', ko:'나트륨이 많아 혈압을 올리고 약 효과를 줄여요.', en:'High sodium raises pressure and blunts your BP medicine.'};
+    if(has(tags,'grapefruit')) return {level:'avoid', ko:'자몽은 혈압약(암로디핀 등) 농도를 높여 저혈압·어지럼 위험이 있어요.', en:'Grapefruit multiplies BP drugs like amlodipine — dizziness and low pressure risk.'};
+    if(has(tags,'alcohol')) return {level:'caution', ko:'술은 혈압을 올리고 약효를 흔들어요.', en:'Alcohol raises pressure and destabilises your medicine.'};
+    if(has(tags,'sodium-medium')) return {level:'caution', ko:'국물·양념의 나트륨을 조금만 드세요.', en:'Go easy on the salty broth and seasoning.'};
+    if(has(tags,'caffeine-high')) return {level:'caution', ko:'카페인이 혈압을 잠깐 올려요. 하루 1~2잔까지.', en:'Caffeine nudges pressure up — 1–2 cups a day.'};
+    if(has(tags,'processed')) return {level:'caution', ko:'가공식품은 나트륨이 숨어 있어요.', en:'Processed food hides extra sodium.'};
+    if(has(tags,'potassium-high')) return {level:'safe', ko:'칼륨이 혈압을 낮추는 데 도움을 줘요.', en:'Potassium helps bring pressure down.'};
+    return {level:'safe', ko:'나트륨만 크게 늘리지 않으면 괜찮아요.', en:'Fine as long as the sodium stays low.'};
+  },
+  glaucoma: function(tags){
+    if(has(tags,'fluid-large')) return {level:'caution', ko:'한 번에 많은 수분은 안압을 올릴 수 있어요. 나눠 드세요.', en:'Large drinks at once can raise eye pressure — sip, don\'t gulp.'};
+    if(has(tags,'caffeine-high')) return {level:'caution', ko:'카페인을 한 번에 많이 마시면 안압이 일시적으로 올라요. 한 잔은 괜찮아요.', en:'Lots of caffeine at once briefly raises eye pressure — one cup is fine.'};
+    if(has(tags,'sugar-high')) return {level:'caution', ko:'혈당이 높으면 백내장·망막에 부담이 돼요.', en:'High sugar strains the lens and retina.'};
+    if(has(tags,'sodium-high')) return {level:'caution', ko:'짠 음식은 혈압을 거쳐 눈 건강에도 부담이에요.', en:'Salty food pushes pressure up, which weighs on the eyes.'};
+    if(has(tags,'alcohol')) return {level:'caution', ko:'술은 수분과 혈압을 흔들어 눈에 부담을 줘요.', en:'Alcohol unsettles hydration and pressure.'};
+    if(has(tags,'lutein')) return {level:'safe', ko:'루테인·비타민A가 눈 건강에 좋아요.', en:'Lutein and vitamin A support eye health.'};
+    return {level:'safe', ko:'눈·안압에 특별히 나쁘지 않아요.', en:'No particular effect on your eyes.'};
+  },
+  lipid: function(tags){
+    if(has(tags,'fried')) return {level:'avoid', ko:'튀김 기름이 LDL을 올려요.', en:'Fried oil pushes LDL up.'};
+    if(has(tags,'sat-fat')) return {level:'caution', ko:'포화지방이 많아 LDL을 올려요.', en:'High saturated fat raises LDL.'};
+    if(has(tags,'sugar-high')) return {level:'caution', ko:'당류가 많으면 중성지방이 올라요.', en:'Too much sugar raises triglycerides.'};
+    if(has(tags,'omega3')) return {level:'safe', ko:'오메가3가 중성지방을 낮추는 데 도움을 줘요.', en:'Omega-3 helps lower triglycerides.'};
+    if(has(tags,'fiber-high')) return {level:'safe', ko:'식이섬유가 콜레스테롤 흡수를 줄여요.', en:'Fiber reduces cholesterol absorption.'};
+    return {level:'safe', ko:'지질에 큰 부담은 없어요.', en:'Little impact on your lipids.'};
+  },
+  kidney: function(tags){
+    if(has(tags,'potassium-high')) return {level:'caution', ko:'칼륨이 높아 신장이 약하면 피해야 해요.', en:'High potassium — avoid if your kidney function is low.'};
+    if(has(tags,'sodium-high')) return {level:'caution', ko:'나트륨이 신장에 부담을 줘요.', en:'Sodium puts extra load on the kidneys.'};
+    if(has(tags,'protein-high')) return {level:'caution', ko:'단백질은 의사와 정한 하루 양 안에서 드세요.', en:'Keep protein within the daily amount your doctor set.'};
+    return {level:'safe', ko:'신장에 특별히 무리는 없어요.', en:'No particular strain on the kidneys.'};
+  },
+  heart: function(tags){
+    if(has(tags,'vitamin-k-high')) return {level:'caution', ko:'비타민K가 많아 항응고제(와파린) 효과를 떨어뜨릴 수 있어요. 양을 일정하게.', en:'Vitamin K can weaken warfarin — keep the amount steady.'};
+    if(has(tags,'sodium-high')) return {level:'caution', ko:'나트륨이 많아 심장에 부담을 줘요.', en:'High sodium strains the heart.'};
+    if(has(tags,'alcohol')) return {level:'caution', ko:'술은 심장 리듬을 흔들 수 있어요.', en:'Alcohol can unsettle your heart rhythm.'};
+    if(has(tags,'omega3')) return {level:'safe', ko:'오메가3가 심혈관에 도움을 줘요.', en:'Omega-3 supports heart health.'};
+    return {level:'safe', ko:'심장·혈전에 특별히 나쁘지 않아요.', en:'No particular risk for your heart.'};
+  },
+  gout: function(tags){
+    if(has(tags,'purine-high')) return {level:'avoid', ko:'퓨린이 많아 요산을 올려요.', en:'High purine — raises uric acid.'};
+    if(has(tags,'alcohol')) return {level:'avoid', ko:'술은 요산 배출을 막아요.', en:'Alcohol blocks uric acid excretion.'};
+    if(has(tags,'sugar-high')) return {level:'caution', ko:'과당이 요산을 올릴 수 있어요.', en:'Fructose can raise uric acid.'};
+    return {level:'safe', ko:'요산에 큰 영향은 없어요.', en:'Little effect on uric acid.'};
+  },
+  osteo: function(tags){
+    if(has(tags,'calcium-high')) return {level:'safe', ko:'칼슘이 많아 뼈에 좋아요.', en:'Good calcium for your bones.'};
+    if(has(tags,'caffeine-high')) return {level:'caution', ko:'카페인이 칼슘 흡수를 방해해요. 우유와 함께 드세요.', en:'Caffeine blocks calcium — have it with milk.'};
+    if(has(tags,'sodium-high')) return {level:'caution', ko:'나트륨이 칼슘을 몸 밖으로 내보내요.', en:'Sodium pulls calcium out of the body.'};
+    return {level:'safe', ko:'뼈에 특별히 나쁘지 않아요.', en:'No particular harm to your bones.'};
+  }
+};
+
+function genericUnknown(id){
+  var m = {
+    diabetes: {ko:'성분표의 당류(g)를 먼저 확인하세요.', en:'Check the sugars (g) on the label first.'},
+    hypertension: {ko:'성분표의 나트륨(mg)을 먼저 확인하세요.', en:'Check the sodium (mg) on the label first.'},
+    glaucoma: {ko:'카페인·당류 함량을 확인하세요.', en:'Check caffeine and sugar content.'},
+    lipid: {ko:'포화지방(g)을 확인하세요.', en:'Check saturated fat (g).'},
+    kidney: {ko:'칼륨·나트륨 함량을 확인하세요.', en:'Check potassium and sodium.'},
+    heart: {ko:'비타민K·나트륨을 확인하세요.', en:'Check vitamin K and sodium.'},
+    gout: {ko:'퓨린 함량을 확인하세요.', en:'Check purine content.'},
+    osteo: {ko:'칼슘 함량을 확인하세요.', en:'Check calcium content.'}
+  };
+  var x = m[id] || {ko:'성분표를 확인하세요.', en:'Check the label.'};
+  return {level:'caution', ko:x.ko, en:x.en};
+}
+
+function findFood(q){
+  var norm = String(q).toLowerCase().replace(/[\s\-_·.,!?()\/]/g,'');
+  if(!norm) return null;
+  var i, a, na, f;
+  // 1) exact
+  for(i=0;i<FOODS.length;i++){
+    f = FOODS[i];
+    for(a=0;a<f.aliases.length;a++){
+      na = f.aliases[a].toLowerCase().replace(/[\s\-_·.,!?()\/]/g,'');
+      if(na === norm) return f;
+    }
+  }
+  // 2) query contains alias / alias contains query — prefer the longest alias
+  var best = null, bestLen = 0;
+  for(i=0;i<FOODS.length;i++){
+    f = FOODS[i];
+    for(a=0;a<f.aliases.length;a++){
+      na = f.aliases[a].toLowerCase().replace(/[\s\-_·.,!?()\/]/g,'');
+      if(!na) continue;
+      if((norm.indexOf(na) !== -1 || (na.indexOf(norm) !== -1 && norm.length >= 2)) && na.length > bestLen){
+        best = f; bestLen = na.length;
+      }
+    }
+  }
+  return best;
+}
+
+function inferTags(q){
+  var s = String(q).toLowerCase();
+  var tags = [];
+  for(var i=0;i<KEYWORDS.length;i++){
+    if(KEYWORDS[i].re.test(s)){
+      for(var j=0;j<KEYWORDS[i].tags.length;j++){
+        if(tags.indexOf(KEYWORDS[i].tags[j]) === -1) tags.push(KEYWORDS[i].tags[j]);
+      }
+    }
+  }
+  return tags;
+}
+
+function analyze(text){
+  var food = findFood(text);
+  var tags = food ? food.tags : inferTags(text);
+  var known = !!food;
+  var rows = [];
+  for(var i=0;i<state.active.length;i++){
+    var c = null, k;
+    for(k=0;k<CONDITIONS.length;k++){ if(CONDITIONS[k].id === state.active[i]) c = CONDITIONS[k]; }
+    if(!c) continue;
+    var r = (known || tags.length) ? EVAl_Safe(c.id, tags) : genericUnknown(c.id);
+    rows.push({id:c.id, ko:c.ko, en:c.en, ico:c.ico, level:r.level, reason: lang==='ko'? r.ko : r.en});
+  }
+  var verdict = 'safe';
+  for(var j=0;j<rows.length;j++){ if(RANK[rows[j].level] > RANK[verdict]) verdict = rows[j].level; }
+  var name = food ? (lang==='ko'? food.ko : food.en) : String(text).trim();
+  return {name:name, rows:rows, verdict:verdict, known:known, tags:tags, foodId: food? food.id : null};
+}
+function EVAl_Safe(id, tags){
+  var fn = EVAL[id];
+  return fn ? fn(tags) : {level:'safe', ko:'특별한 주의는 없어요.', en:'No specific caution.'};
+}
+
+function labelTips(res){
+  var tips = [];
+  var act = state.active;
+  if(act.indexOf('diabetes') !== -1) tips.push(L('당류: 1회 10g 이하 (가능하면 5g 이하)','Sugars: ≤10 g per serving (aim ≤5 g)'));
+  if(act.indexOf('hypertension') !== -1) tips.push(L('나트륨: 1회 400mg 이하 · 국·찌개는 국물을 절반만','Sodium: ≤400 mg per serving · half the broth in soups'));
+  if(act.indexOf('glaucoma') !== -1) tips.push(L('카페인: 한 번에 200mg 이하 (커피 1~2잔)','Caffeine: ≤200 mg at a time (1–2 cups)'));
+  if(act.indexOf('lipid') !== -1) tips.push(L('포화지방 1회 5g 이하 · 트랜스지방 0g','Saturated fat ≤5 g · trans fat 0 g'));
+  if(act.indexOf('kidney') !== -1) tips.push(L('칼륨 상한은 담당 의사와 정해 두세요','Set your potassium limit with your doctor'));
+  if(act.indexOf('heart') !== -1) tips.push(L('시금치·케일 같은 비타민K 식품은 매일 비슷한 양으로','Keep vitamin-K greens at a steady amount each day'));
+  if(act.indexOf('gout') !== -1) tips.push(L('퓨린 1회 150mg 이하 · 술은 피하세요','Purine ≤150 mg · skip alcohol'));
+  if(act.indexOf('osteo') !== -1) tips.push(L('칼슘은 하루 800~1000mg을 나눠 드세요','Spread 800–1,000 mg of calcium across the day'));
+  if(res && res.tags.indexOf('grapefruit') !== -1) tips.push(L('자몽은 혈압약·고지혈증약과 상호작용해요. 복용 중엔 피하세요.','Grapefruit interacts with BP and statin medicines — avoid while on them.'));
+  if(res && !res.known) tips.push(L('입력한 이름으로 추정했어요. 실제 성분표와 다를 수 있어요.','Estimated from the name you typed — the real label may differ.'));
+  return tips;
+}
+
+/* ---------------- render: header ---------------- */
+function applyStatic(){
+  var els = document.querySelectorAll('[data-i18n]');
+  for(var i=0;i<els.length;i++) els[i].textContent = T(els[i].getAttribute('data-i18n'));
+  var phs = document.querySelectorAll('[data-i18n-ph]');
+  for(var j=0;j<phs.length;j++) phs[j].setAttribute('placeholder', T(phs[j].getAttribute('data-i18n-ph')));
+  var htm = document.querySelectorAll('[data-i18n-html]');
+  for(var k=0;k<htm.length;k++) htm[k].innerHTML = T(htm[k].getAttribute('data-i18n-html'));
+  document.documentElement.lang = lang;
+  document.title = lang==='ko' ? '케어브릿지 CareBridge — 가족 건강 파트너' : 'CareBridge — Family care companion';
+}
+
+function syncToggles(){
+  var l = document.querySelectorAll('#langSeg button');
+  for(var i=0;i<l.length;i++) l[i].classList.toggle('on', l[i].getAttribute('data-lang') === lang);
+  var m = document.querySelectorAll('#modeSeg button');
+  for(var j=0;j<m.length;j++) m[j].classList.toggle('on', m[j].getAttribute('data-mode') === state.mode);
+}
+
+function renderConditions(){
+  var box = document.getElementById('condChips');
+  box.innerHTML = '';
+  state.active.forEach(function(id){
+    var c = null;
+    for(var i=0;i<CONDITIONS.length;i++){ if(CONDITIONS[i].id===id) c = CONDITIONS[i]; }
+    if(!c) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip on';
+    b.setAttribute('data-cond', id);
+    b.innerHTML = '<span>'+c.ico+'</span> '+esc(lang==='ko'?c.ko:c.en);
+    b.setAttribute('aria-label', (lang==='ko'?c.ko:c.en)+' '+(lang==='ko'?'끄기':'off'));
+    box.appendChild(b);
+  });
+}
+
+function renderPresets(){
+  var box = document.getElementById('presetChips');
+  box.innerHTML = PRESETS.map(function(id){
+    var f = null;
+    for(var i=0;i<FOODS.length;i++){ if(FOODS[i].id===id) f = FOODS[i]; }
+    if(!f) return '';
+    return '<button type="button" class="pchip" data-food="'+f.id+'">'+f.ico+' '+esc(lang==='ko'?f.ko:f.en)+'</button>';
+  }).join('');
+}
+
+function renderRecent(){
+  var block = document.getElementById('recentBlock');
+  var list = document.getElementById('recentList');
+  if(!state.foods.length){ block.hidden = true; return; }
+  block.hidden = false;
+  list.innerHTML = state.foods.slice(0,5).map(function(f){
+    var v = VERDICT[f.verdict] || VERDICT.safe;
+    return '<div class="recent-item"><span class="recent-dot lv-'+f.verdict+'"></span>'+
+      '<span>'+esc(lang==='ko'?f.ko:f.en)+'</span>'+
+      '<span class="recent-verdict">'+v.ico+' '+(lang==='ko'?v.ko:v.en)+'</span></div>';
+  }).join('');
+}
+
+/* ---------------- render: food result ---------------- */
+var lastQuery = null;
+
+function showFood(text){
+  var q = String(text||'').trim();
+  if(!q){ toast(L('음식 이름을 입력해 주세요','Please type a food name')); return; }
+  lastQuery = q;
+  var res = analyze(q);
+  document.getElementById('foodEmpty').hidden = true;
+  var el = document.getElementById('foodResult');
+  el.hidden = false;
+  el.innerHTML = foodHTML(res);
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+  // remember (max 5, de-duplicated by food id / name)
+  var fobj = null;
+  for(var fi=0; fi<FOODS.length; fi++){ if(FOODS[fi].id === res.foodId) fobj = FOODS[fi]; }
+  var key = res.foodId || res.name.toLowerCase();
+  state.foods = state.foods.filter(function(f){ return (f.foodId || String(f.ko).toLowerCase()) !== key; });
+  state.foods.unshift({
+    foodId:res.foodId,
+    ko: fobj ? fobj.ko : res.name,
+    en: fobj ? fobj.en : res.name,
+    verdict:res.verdict
+  });
+  state.foods = state.foods.slice(0,5);
+  save();
+  renderRecent();
+}
+
+function foodHTML(res){
+  var v = VERDICT[res.verdict];
+  var counts = {safe:0, caution:0, avoid:0};
+  res.rows.forEach(function(r){ counts[r.level]++; });
+  var bits = [];
+  if(counts.avoid) bits.push(L('피하기 '+counts.avoid,'avoid '+counts.avoid));
+  if(counts.caution) bits.push(L('주의 '+counts.caution,'caution '+counts.caution));
+  if(counts.safe) bits.push(L('권장 '+counts.safe,'safe '+counts.safe));
+  var summary = res.verdict === 'avoid'
+    ? L('지금은 드시지 않는 게 좋아요. 아래 다른 선택을 골라 드세요.','Best to skip this one — choose something else below.')
+    : (res.verdict === 'caution'
+      ? L('조금만, 또는 방법을 바꿔 드세요. 질환별 이유를 확인하세요.','Have a little, or change how you eat it. See the reasons below.')
+      : L('지금 관리 중인 질환에는 모두 괜찮아요. 양은 적당히 드세요.','Safe for all your current conditions — keep portions sensible.'));
+
+  var rows = res.rows.map(function(r){
+    var b = VERDICT[r.level];
+    return '<div class="cond-row">'+
+      '<div class="cond-ico">'+r.ico+'</div>'+
+      '<div class="cond-txt"><strong>'+esc(lang==='ko'?r.ko:r.en)+'</strong><span>'+esc(r.reason)+'</span></div>'+
+      '<span class="badge lv-'+r.level+'">'+(lang==='ko'?b.ko:b.en)+'</span></div>';
+  }).join('');
+
+  var tips = labelTips(res);
+  var tipHTML = tips.length
+    ? '<div class="tips"><b>'+L('성분표에서 확인하세요','CHECK ON THE LABEL')+'</b><ul>'+tips.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul></div>'
+    : '';
+
+  return '<div class="result-card lv-'+res.verdict+'">'+
+    '<div class="verdict">'+
+      '<div class="v-emoji">'+v.ico+'</div>'+
+      '<div><div class="v-label">'+(lang==='ko'?v.ko:v.en)+'</div><div class="v-name">'+esc(res.name)+'</div></div>'+
+      '<div class="v-count">'+L(res.rows.length+'개 질환 중',res.rows.length+' conditions')+'<br>'+esc(bits.join(' · '))+'</div>'+
+    (res.known ? '' : '<div class="v-summary" style="color:#8a7a4f">'+L('입력한 이름으로 추정한 결과예요','Estimated from the name you typed')+'</div>')+
+    '</div>'+
+    '<div class="v-summary">'+esc(summary)+'</div>'+
+    '<div class="cond-rows">'+rows+'</div>'+ tipHTML +'</div>';
+}
+
+/* ---------------- render: meds ---------------- */
+function takenToday(){ return state.taken[dkey()] || {}; }
+function dayProgress(){
+  var rec = takenToday();
+  var done = 0;
+  state.meds.forEach(function(m){ if(rec[m.id]) done++; });
+  return {done:done, total:state.meds.length, pct: state.meds.length ? Math.round(done/state.meds.length*100) : 0};
+}
+function adherence7(){
+  var total = 0, done = 0;
+  for(var i=7;i>=1;i--){
+    var rec = state.taken[dkeyOffset(-i)] || {};
+    state.meds.forEach(function(m){ total++; if(rec[m.id]) done++; });
+  }
+  return {total:total, done:done, rate: total ? Math.round(done/total*100) : 0};
+}
+function medName(m){ return lang==='ko' ? m.ko : (m.en || m.ko); }
+function medDose(m){ return lang==='ko' ? (m.doseKo||'') : (m.doseEn||m.doseKo||''); }
+function medNote(m){ return lang==='ko' ? (m.noteKo||'') : (m.noteEn||m.noteKo||''); }
+
+function renderMeds(){
+  var body = document.getElementById('medsBody');
+  var rec = takenToday();
+  var p = dayProgress();
+  var adh = adherence7();
+  var html = '';
+
+  if(state.mode === 'parent'){
+    html += '<div class="big-today">'+
+      '<div class="big-date">'+esc(todayLong())+'</div>'+
+      '<div class="big-count">'+L(p.total+'개 중 '+p.done+'개 먹었어요', p.done+' of '+p.total+' taken')+'</div>'+
+      '<div class="big-sub">'+L('천천히, 하나씩 확인해요','One at a time, nice and easy')+'</div>'+
+      '<div class="progress"><div style="width:'+p.pct+'%;background:#8fe0c9"></div></div></div>';
+
+    html += '<div class="big-list">';
+    state.meds.forEach(function(m){
+      var slot = null;
+      for(var i=0;i<SLOTS.length;i++){ if(SLOTS[i].id===m.slot) slot = SLOTS[i]; }
+      var taken = !!rec[m.id];
+      html += '<div class="big-med'+(taken?' taken':'')+'">'+
+        '<div class="big-slot">'+(slot? slot.ico : '💊')+' '+esc(slot ? (lang==='ko'?slot.ko:slot.en) : '')+'</div>'+
+        '<div class="med-name">'+esc(medName(m))+'</div>'+
+        '<div class="med-meta">'+esc(medDose(m))+(medNote(m)?' · '+esc(medNote(m)):'')+'</div>'+
+        '<button type="button" class="big-take" data-take="'+m.id+'">'+(taken ? L('✓ 먹었어요 (되돌리기)','✓ Taken (undo)') : L('약 먹었어요 ✅','I took it ✅'))+'</button>'+
+        (taken ? '<div class="big-done">'+L('오늘 이 약은 확인했어요','Checked for today')+'</div>' : '')+
+        '</div>';
+    });
+    html += '</div>';
+    html += '<button type="button" class="timer-cta" data-timer-open>⏱️ <span>'+L('안약 5분 간격 타이머','5-min eye drop timer')+'</span></button>';
+    body.innerHTML = html;
+    return;
+  }
+
+  html += '<div class="today-card">'+
+    '<div class="tc-top"><div>'+
+      '<div class="tc-label">'+L('오늘','Today')+' · '+esc(todayLong())+'</div>'+
+      '<div class="tc-count">'+L(p.done+' / '+p.total+' 복용 완료', p.done+' / '+p.total+' taken')+'</div></div>'+
+      '<div class="tc-rate">'+L('7일 순응도 ','7-day ')+adh.rate+'%</div></div>'+
+    '<div class="progress"><div style="width:'+p.pct+'"></div></div>'+
+    '<div class="tc-note">'+L('최근 7일 데모 기록 포함 · 매일 같은 시간에 드시면 좋아요','Includes 7-day demo history · same time every day works best')+'</div></div>';
+
+  html += '<div class="timeline">';
+  SLOTS.forEach(function(slot){
+    var meds = state.meds.filter(function(m){ return m.slot === slot.id; });
+    if(!meds.length) return;
+    html += '<div class="slot"><div class="slot-head"><span class="slot-ico">'+slot.ico+'</span>'+
+      '<span>'+esc(lang==='ko'?slot.ko:slot.en)+'</span>'+
+      '<span class="slot-time">'+slot.time+'</span></div>';
+    var eyeSeen = 0;
+    meds.forEach(function(m){
+      var taken = !!rec[m.id];
+      var gap = '';
+      if(m.type === 'eye'){
+        eyeSeen++;
+        gap = '<div class="med-gap">'+(eyeSeen > 1 ? '💧 '+L('5분 간격','5-min gap') : '💧 '+L('안약','Eye drop'))+'</div>';
+      }
+      html += '<div class="med'+(taken?' taken':'')+'">'+
+        '<div class="med-ico">'+(m.type==='eye'?'💧':'💊')+'</div>'+
+        '<div class="med-main"><div class="med-name">'+esc(medName(m))+'</div>'+
+          '<div class="med-meta">'+esc(medDose(m))+(medNote(m)?' · '+esc(medNote(m)):'')+'</div>'+ gap + '</div>'+
+        '<button type="button" class="take-btn'+(taken?' on':'')+'" data-take="'+m.id+'">'+(taken?L('✓ 먹었어요','✓ Taken'):L('먹었어요','Take'))+'</button>'+
+        (pendingDelete === m.id
+          ? '<span class="confirm-del"><button type="button" class="yes" data-delok="'+m.id+'">'+L('삭제','Del')+'</button><button type="button" class="no" data-delno="1">'+L('취소','No')+'</button></span>'
+          : '<button type="button" class="del-btn" data-del="'+m.id+'" aria-label="'+L('삭제','Delete')+'">✕</button>')+
+        '</div>';
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  html += '<button type="button" class="timer-cta" data-timer-open>⏱️ <span>'+L('안약 5분 간격 타이머','5-min eye drop timer')+'</span></button>';
+  body.innerHTML = html;
+}
+
+var pendingDelete = null;
+
+/* ---------------- render: appointments ---------------- */
+function deptOf(id){
+  for(var i=0;i<DEPTS.length;i++){ if(DEPTS[i].id===id) return DEPTS[i]; }
+  return DEPTS[DEPTS.length-1];
+}
+function renderAppts(){
+  var box = document.getElementById('apptList');
+  var list = state.appts.slice().sort(function(a,b){ return parseDate(a.date) - parseDate(b.date); });
+  if(!list.length){
+    box.innerHTML = '<div class="empty"><div class="empty-emoji">🏥</div><div class="empty-title">'+L('등록된 검진 일정이 없어요','No visits yet')+'</div></div>';
+    return;
+  }
+  box.innerHTML = list.map(function(a){
+    var d = deptOf(a.dept);
+    var dd = ddayInfo(a.date);
+    var qs = a.qs || [];
+    var open = openAppt === a.id;
+    return '<div class="appt-card" data-appt="'+a.id+'">'+
+      '<div class="appt-top"><div class="appt-dept"><span>'+d.ico+'</span>'+esc(lang==='ko'?d.ko:d.en)+'</div>'+
+      '<span class="dday '+dd.cls+'">'+dd.label+'</span></div>'+
+      '<div class="appt-when"><b>'+esc(fmtDate(a.date, true))+'</b> '+(a.time||'')+' · '+esc(lang==='ko'?(a.hospitalKo||''):(a.hospitalEn||a.hospitalKo||''))+'</div>'+
+      '<button type="button" class="appt-qbtn" data-qtoggle="'+a.id+'">'+L('질문 메모 '+qs.length+'개','Questions '+qs.length)+' '+(open?'▴':'▾')+'</button>'+
+      '<div class="q-list"'+(open?'':' hidden')+'>'+
+        (qs.length ? qs.map(function(q,i){
+          return '<div class="q-item"><span class="q-num">'+(i+1)+'</span><span>'+esc(lang==='ko'?(q.ko||q.en):(q.en||q.ko))+'</span></div>';
+        }).join('') : '<div class="q-item"><span>'+L('궁금한 점을 적어 두면 진료 때 바로 보여드릴 수 있어요.','Write your questions here — the brief will show them to the doctor.')+'</span></div>')+
+        '<div class="q-add"><input type="text" id="qi-'+a.id+'" placeholder="'+L('질문 추가 (예: 안약 순서가 맞나요?)','Add a question')+'">'+
+        '<button type="button" data-qadd="'+a.id+'">'+L('추가','Add')+'</button></div>'+
+      '</div></div>';
+  }).join('');
+}
+var openAppt = null;
+
+/* ---------------- sheet ---------------- */
+var sheetOpen = false;
+function openSheet(title, html){
+  document.getElementById('sheetTitle').textContent = title;
+  document.getElementById('sheetBody').innerHTML = html;
+  document.getElementById('scrim').hidden = false;
+  document.getElementById('sheet').hidden = false;
+  document.body.style.overflow = 'hidden';
+  sheetOpen = true;
+}
+function closeSheet(){
+  document.getElementById('scrim').hidden = true;
+  document.getElementById('sheet').hidden = true;
+  document.body.style.overflow = '';
+  sheetOpen = false;
+}
+
+function openConditionSheet(){
+  var rows = CONDITIONS.map(function(c){
+    var on = state.active.indexOf(c.id) !== -1;
+    return '<label><input type="checkbox" data-cond-toggle="'+c.id+'"'+(on?' checked':'')+'> '+
+      '<span>'+c.ico+' '+(lang==='ko'?c.ko:c.en)+'</span>'+
+      '<small>'+L('관리 중','on')+'</small></label>';
+  }).join('');
+  openSheet(L('관리할 질환 고르기','Choose conditions'), '<div class="cond-pick">'+rows+'</div><p class="disclaimer">'+L('여러 질환을 동시에 켜면 음식 판독 결과가 질환별로 나옵니다.','Turn on several conditions to get a per-condition food verdict.')+'</p>');
+}
+
+function openMedSheet(){
+  var slots = SLOTS.map(function(s){ return '<option value="'+s.id+'">'+s.ico+' '+(lang==='ko'?s.ko:s.en)+' ('+s.time+')</option>'; }).join('');
+  var html = '<form id="medForm">'+
+    '<div class="field"><label>'+L('약 이름','Medicine name')+'</label><input name="name" required placeholder="'+L('예: 메트포르민 500mg','e.g. Metformin 500mg')+'"></div>'+
+    '<div class="field-row">'+
+      '<div class="field"><label>'+L('용량','Dose')+'</label><input name="dose" placeholder="'+L('1정 / 1방울','1 tablet / 1 drop')+'"></div>'+
+      '<div class="field"><label>'+L('종류','Type')+'</label><select name="type"><option value="pill">'+L('💊 먹는 약','💊 Pill')+'</option><option value="eye">'+L('💧 안약','💧 Eye drop')+'</option></select></div>'+
+    '</div>'+
+    '<div class="field"><label>'+L('복용 시간대','Time slot')+'</label><select name="slot">'+slots+'</select></div>'+
+    '<div class="field"><label>'+L('메모','Note')+'</label><input name="note" placeholder="'+L('예: 식후 30분','e.g. 30 min after meal')+'"></div>'+
+    '<div class="sheet-actions"><button type="button" class="btn ghost" data-close-sheet>'+L('취소','Cancel')+'</button>'+
+    '<button type="submit" class="btn primary">'+L('저장','Save')+'</button></div></form>';
+  openSheet(L('약 추가','Add medicine'), html);
+}
+
+function openApptSheet(){
+  var depts = DEPTS.map(function(d){ return '<option value="'+d.id+'">'+d.ico+' '+(lang==='ko'?d.ko:d.en)+'</option>'; }).join('');
+  var html = '<form id="apptForm">'+
+    '<div class="field"><label>'+L('진료과','Department')+'</label><select name="dept">'+depts+'</select></div>'+
+    '<div class="field"><label>'+L('병원 이름','Hospital')+'</label><input name="hospital" placeholder="'+L('예: 서울성북내과','e.g. Seoul Seongbuk Clinic')+'"></div>'+
+    '<div class="field-row">'+
+      '<div class="field"><label>'+L('날짜','Date')+'</label><input type="date" name="date" value="'+addDaysISO(7)+'" required></div>'+
+      '<div class="field"><label>'+L('시간','Time')+'</label><input type="time" name="time" value="09:30"></div>'+
+    '</div>'+
+    '<div class="field"><label>'+L('첫 질문 메모 (선택)','First question (optional)')+'</label><textarea name="q" rows="2" placeholder="'+L('예: 안압이 18인데 괜찮나요?','e.g. Is eye pressure 18 okay?')+'"></textarea></div>'+
+    '<div class="sheet-actions"><button type="button" class="btn ghost" data-close-sheet>'+L('취소','Cancel')+'</button>'+
+    '<button type="submit" class="btn primary">'+L('저장','Save')+'</button></div></form>';
+  openSheet(L('검진 일정 추가','Add appointment'), html);
+}
+
+/* ---------------- eye drop timer ---------------- */
+var timer = {total:300, left:300, running:false, endAt:0, tick:null, done:false};
+var RING_LEN = 2 * Math.PI * 54;
+
+function timerHTML(){
+  return '<div class="timer-wrap">'+
+    '<div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"></circle>'+
+    '<circle class="fg" id="ringFg" cx="60" cy="60" r="54" stroke-dasharray="'+RING_LEN.toFixed(2)+'" stroke-dashoffset="0"></circle></svg>'+
+    '<div class="timer-num" id="timerNum">05:00</div></div>'+
+    '<p class="timer-hint">'+L('안약과 안약 사이는 5분을 비워 주세요. 타이머가 끝나면 알려드려요.','Leave 5 minutes between eye drops. The timer will call you when it is time.')+'</p>'+
+    '<div class="timer-btns"><button type="button" class="btn primary" data-t-start id="tStart">'+L('시작','Start')+'</button>'+
+    '<button type="button" class="btn ghost" data-t-reset>'+L('초기화','Reset')+'</button></div>'+
+    '<div class="timer-list"><h4>'+L('취침 전 안약 순서','Eye drops before bed')+'</h4>'+
+    state.meds.filter(function(m){ return m.type === 'eye'; }).map(function(m,i){
+      return '<div class="ti"><span class="dot">'+(i+1)+'</span><span>'+esc(medName(m))+'</span><span style="margin-left:auto;color:#8a9492;font-size:.74rem">'+esc(medNote(m))+'</span></div>';
+    }).join('')+'</div></div>';
+}
+
+function fmtClock(s){ return pad2(Math.floor(s/60))+':'+pad2(s%60); }
+
+function updateTimerUI(){
+  var num = document.getElementById('timerNum');
+  var fg = document.getElementById('ringFg');
+  if(num){
+    num.textContent = timer.done ? L('다음 안약!','Next drop!') : fmtClock(timer.left);
+    num.classList.toggle('done', timer.done);
+  }
+  if(fg){
+    var frac = timer.total ? timer.left / timer.total : 0;
+    fg.style.strokeDashoffset = (RING_LEN * (1 - frac)).toFixed(2);
+    fg.style.stroke = timer.done ? '#b91c1c' : '#0f766e';
+  }
+  var btn = document.getElementById('tStart');
+  if(btn){
+    btn.textContent = timer.running ? L('일시정지','Pause') : (timer.left < timer.total ? L('계속','Resume') : L('시작','Start'));
+  }
+  var fl = document.getElementById('floatTimer');
+  if(timer.running || timer.done){
+    fl.hidden = false;
+    fl.textContent = timer.done ? L('⏱ 다음 안약!','⏱ Next drop!') : '⏱ ' + fmtClock(timer.left);
+  } else {
+    fl.hidden = true;
+  }
+}
+
+function timerStart(){
+  if(timer.running){
+    timer.running = false;
+    clearInterval(timer.tick);
+    updateTimerUI();
+    return;
+  }
+  if(timer.left <= 0){ timer.left = timer.total; timer.done = false; }
+  timer.running = true;
+  timer.endAt = Date.now() + timer.left * 1000;
+  clearInterval(timer.tick);
+  timer.tick = setInterval(function(){
+    timer.left = Math.max(0, Math.round((timer.endAt - Date.now()) / 1000));
+    if(timer.left <= 0){
+      clearInterval(timer.tick);
+      timer.running = false;
+      timer.done = true;
+      finishTimer();
+    }
+    updateTimerUI();
+  }, 250);
+  updateTimerUI();
+}
+function timerReset(){
+  clearInterval(timer.tick);
+  timer.running = false; timer.done = false; timer.left = timer.total;
+  updateTimerUI();
+}
+function beep(times){
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    var ctx = new Ctx();
+    for(var i=0;i<(times||2);i++){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      var t0 = ctx.currentTime + i * 0.55;
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      o.start(t0); o.stop(t0 + 0.55);
+    }
+    setTimeout(function(){ try{ ctx.close(); }catch(e){} }, 2000);
+  }catch(e){}
+}
+function finishTimer(){
+  beep(2);
+  if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  toast(L('5분 지났어요 — 다음 안약을 넣으세요','5 minutes up — time for the next drop'));
+  var num = document.getElementById('timerNum');
+  if(num){ num.textContent = L('다음 안약!','Next drop!'); }
+}
+
+/* ---------------- brief ---------------- */
+var briefLang = 'ko';
+function openBrief(){
+  briefLang = lang;
+  renderBrief();
+  document.getElementById('briefOv').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeBrief(){
+  document.getElementById('briefOv').hidden = true;
+  document.body.style.overflow = '';
+  document.getElementById('briefLangSeg');
+  var b = document.querySelectorAll('#briefLangSeg button');
+  for(var i=0;i<b.length;i++) b[i].classList.toggle('on', b[i].getAttribute('data-blang') === briefLang);
+}
+function briefRender_seg(){
+  var b = document.querySelectorAll('#briefLangSeg button');
+  for(var i=0;i<b.length;i++) b[i].classList.toggle('on', b[i].getAttribute('data-blang') === briefLang);
+}
+
+function briefHTML(lg){
+  var K = function(ko,en){ return lg==='ko' ? ko : en; };
+  var conds = [];
+  state.active.forEach(function(id){
+    for(var i=0;i<CONDITIONS.length;i++){ if(CONDITIONS[i].id===id) conds.push(CONDITIONS[i]); }
+  });
+  var adh = adherence7();
+  var rec = takenToday();
+  var p = dayProgress();
+  var todayStr = (function(){
+    var d = new Date();
+    return lg==='ko' ? d.getFullYear()+'.'+pad2(d.getMonth()+1)+'.'+pad2(d.getDate()) : MO_EN[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();
+  })();
+
+  var medRows = '';
+  SLOTS.forEach(function(s){
+    var ms = state.meds.filter(function(m){ return m.slot === s.id; });
+    if(!ms.length) return;
+    medRows += '<tr><td class="n">'+s.time+'<br>'+(lg==='ko'?s.ko:s.en)+'</td><td>'+
+      ms.map(function(m){ return esc(lg==='ko'?m.ko:(m.en||m.ko)) + (medDoseFor(m,lg)?' · <span style="white-space:nowrap">'+esc(medDoseFor(m,lg))+'</span>':''); }).join('<br>')+
+      '</td><td>'+ ms.map(function(m){ return esc(noteFor(m,lg)); }).join('<br>') +'</td></tr>';
+  });
+
+  var qGroups = '';
+  var future = state.appts.filter(function(a){ return ddayInfo(a.date).n >= 0; }).sort(function(a,b){ return parseDate(a.date)-parseDate(b.date); });
+  future.forEach(function(a){
+    var qs = a.qs || [];
+    if(!qs.length) return;
+    var d = deptOf(a.dept);
+    qGroups += '<div class="bp-qgroup"><span class="dept">'+esc(lg==='ko'?d.ko:d.en)+' · '+esc(fmtDateLang(a.date, lg))+'</span>'+
+      '<ol class="bp-q">'+ qs.map(function(q){ return '<li>'+esc(lg==='ko'?(q.ko||q.en):(q.en||q.ko))+'</li>'; }).join('') +'</ol></div>';
+  });
+  if(!qGroups) qGroups = '<p class="bp-note">'+K('질문 메모를 적으면 이 자리에 자동으로 모입니다.','Questions you save will collect here automatically.')+'</p>';
+
+  return '<div class="bp-head">'+
+      '<div><div class="bp-brand">CAREBRIDGE · 케어브릿지</div><div class="bp-title">'+K('진료용 1장 요약서','One-Page Doctor Visit Brief')+'</div></div>'+
+      '<div class="bp-meta"><b>'+K('어머님 · 60대 후반','Mother · late 60s')+'</b><br>'+K('작성일 ','Prepared ')+todayStr+'</div>'+
+    '</div>'+
+    '<div class="bp-sec"><h4>'+K('1. 현재 관리 중인 질환','1. Active conditions')+'</h4><div class="bp-conds">'+
+      conds.map(function(c){ return '<span class="bp-cond">'+c.ico+' '+esc(lg==='ko'?c.ko:c.en)+'</span>'; }).join('')+'</div></div>'+
+    '<div class="bp-sec"><h4>'+K('2. 복용 중인 약 · 안약','2. Current medication & eye drops')+'</h4>'+
+      '<table class="bp-table"><thead><tr><th>'+K('시간','Time')+'</th><th>'+K('약 이름','Medicine')+'</th><th>'+K('용법','How')+'</th></tr></thead><tbody>'+
+      (medRows || '<tr><td colspan="3">'+K('등록된 약이 없습니다.','No medication added.')+'</td></tr>')+'</tbody></table></div>'+
+    '<div class="bp-sec"><h4>'+K('3. 최근 7일 복약 순응도','3. Adherence, last 7 days')+'</h4>'+
+      '<div class="bp-adh"><b>'+adh.rate+'%</b><span>'+K(adh.done+' / '+adh.total+'회 · 오늘 '+p.done+'/'+p.total, adh.done+' / '+adh.total+' doses · today '+p.done+'/'+p.total)+'</span></div>'+
+      '<div class="bp-bar"><div style="width:'+adh.rate+'%"></div></div>'+
+      '<div class="bp-note">'+K('데모 기록 포함 · 가족이 직접 체크한 기록입니다','Includes demo history · checked by family')+'</div></div>'+
+    '<div class="bp-sec"><h4>'+K('4. 의사 선생님께 여쭐 질문','4. Questions for the doctor')+'</h4>'+qGroups+'</div>'+
+    '<div class="bp-sign"><span>'+K('보호자 서명','Guardian signature')+' ______________________</span><span>'+K('확인일','Date')+' ______________</span></div>'+
+    '<div class="bp-foot">'+K('이 요약서는 가족이 기록한 내용이며 의학적 진단이 아닙니다. 복약 변경은 반드시 담당 의사·약사와 상담하세요.','This summary is recorded by the family, not a medical diagnosis. Always confirm medication changes with the doctor or pharmacist.')+'</div>';
+}
+function medDoseFor(m, lg){ return lg==='ko' ? (m.doseKo||'') : (m.doseEn||m.doseKo||''); }
+function noteFor(m, lg){ return lg==='ko' ? (m.noteKo||'') : (m.noteEn||m.noteKo||''); }
+function fmtDateLang(s, lg){
+  var d = parseDate(s);
+  if(lg==='ko') return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD_KO[d.getDay()]+')';
+  return MO_EN[d.getMonth()]+' '+d.getDate()+' ('+WD_EN[d.getDay()]+')';
+}
+function renderBrief(){
+  document.getElementById('briefPaper').innerHTML = briefHTML(briefLang);
+  briefRender_seg();
+}
+
+/* ---------------- mode / tabs ---------------- */
+function applyMode(){
+  document.body.classList.toggle('parent', state.mode === 'parent');
+  renderMeds();
+}
+function setTab(name){
+  var tabs = ['food','meds','appts'];
+  tabs.forEach(function(t){
+    document.getElementById('panel-'+t).classList.toggle('show', t===name);
+  });
+  var btns = document.querySelectorAll('.tabbar button');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-tab')===name);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------------- events ---------------- */
+function bindEvents(){
+  document.getElementById('foodForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    showFood(document.getElementById('foodInput').value);
+  });
+
+  document.getElementById('scanBtn').addEventListener('click', function(){
+    var btn = this;
+    if(btn.classList.contains('scanning')) return;
+    btn.classList.add('scanning');
+    var old = btn.querySelector('span:nth-child(2)').textContent;
+    btn.querySelector('span:nth-child(2)').textContent = L('성분표 읽는 중…','Reading label…');
+    setTimeout(function(){
+      btn.classList.remove('scanning');
+      btn.querySelector('span:nth-child(2)').textContent = T('scan_btn');
+      var pick = FOODS[Math.floor(Math.random()*FOODS.length)];
+      document.getElementById('foodInput').value = lang==='ko'?pick.ko:pick.en;
+      showFood(lang==='ko'?pick.ko:pick.en);
+      toast(L('성분표 인식 완료 (데모)','Label scanned (demo)'));
+    }, 1100);
+  });
+
+  document.getElementById('condAdd').addEventListener('click', openConditionSheet);
+  document.getElementById('addMedBtn').addEventListener('click', openMedSheet);
+  document.getElementById('addApptBtn').addEventListener('click', openApptSheet);
+  document.getElementById('briefBtn').addEventListener('click', openBrief);
+  document.getElementById('briefClose').addEventListener('click', closeBrief);
+  document.getElementById('briefPrint').addEventListener('click', function(){ window.print(); });
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+  document.getElementById('scrim').addEventListener('click', closeSheet);
+
+  document.getElementById('floatTimer').addEventListener('click', function(){
+    openSheet(L('안약 5분 간격 타이머','5-min eye drop timer'), timerHTML());
+    updateTimerUI();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    var btn = this;
+    if(btn.getAttribute('data-armed') === '1'){
+      localStorage.removeItem(STORE_KEY);
+      state = defaultState();
+      lang = state.lang;
+      pendingDelete = null; openAppt = null; lastQuery = null;
+      document.getElementById('foodResult').hidden = true;
+      document.getElementById('foodInput').value = '';
+      document.getElementById('foodEmpty').hidden = false;
+      applyStatic(); syncToggles(); renderConditions(); renderPresets(); renderRecent(); applyMode(); renderAppts();
+      btn.removeAttribute('data-armed');
+      btn.textContent = T('reset');
+      window.scrollTo({top:0, behavior:'smooth'});
+      toast(L('데모 데이터를 처음 상태로 되돌렸어요','Demo data reset'));
+      return;
+    }
+    btn.setAttribute('data-armed','1');
+    btn.textContent = L('한 번 더 누르면 초기화됩니다','Tap again to reset');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){ btn.removeAttribute('data-armed'); btn.textContent = T('reset'); }, 4000);
+  });
+
+  // delegated clicks
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('button');
+    if(!t) return;
+    var ds = t.dataset;
+
+    if(ds.tab){ setTab(ds.tab); return; }
+
+    if(ds.lang){
+      if(lang === ds.lang) return;
+      lang = ds.lang; state.lang = lang; save();
+      applyStatic(); syncToggles(); renderConditions(); renderPresets(); renderMeds(); renderAppts(); renderRecent();
+      if(lastQuery && !document.getElementById('foodResult').hidden){
+        document.getElementById('foodResult').innerHTML = foodHTML(analyze(lastQuery));
+      }
+      if(!document.getElementById('briefOv').hidden) renderBrief();
+      return;
+    }
+
+    if(ds.mode){
+      if(state.mode === ds.mode) return;
+      state.mode = ds.mode; save(); syncToggles(); applyMode();
+      toast(state.mode==='parent' ? L('부모님 큰 글씨 모드로 바꿨어요','Senior large-text mode on') : L('자녀 관리 모드로 돌아왔어요','Back to family mode'));
+      return;
+    }
+
+    if(ds.cond){
+      if(state.active.length <= 1){ toast(L('질환은 최소 1개는 켜 두세요','Keep at least one condition on')); return; }
+      state.active = state.active.filter(function(x){ return x !== ds.cond; });
+      save(); renderConditions();
+      if(lastQuery && !document.getElementById('foodResult').hidden){
+        document.getElementById('foodResult').innerHTML = foodHTML(analyze(lastQuery));
+      }
+      toast(L('관리 목록에서 뺐어요. ＋로 다시 넣을 수 있어요','Removed. Tap ＋ to add it back.'));
+      return;
+    }
+
+    if(ds.food){
+      var f = null;
+      for(var i=0;i<FOODS.length;i++){ if(FOODS[i].id===ds.food) f = FOODS[i]; }
+      if(f){
+        var nm = lang==='ko' ? f.ko : f.en;
+        document.getElementById('foodInput').value = nm;
+        showFood(nm);
+      }
+      return;
+    }
+
+    if(ds.take){
+      var key = dkey();
+      if(!state.taken[key]) state.taken[key] = {};
+      if(state.taken[key][ds.take]){ delete state.taken[key][ds.take]; }
+      else { state.taken[key][ds.take] = 'done'; }
+      save(); renderMeds();
+      if(state.mode !== 'parent') toast(state.taken[key] && state.taken[key][ds.take] ? L('복용 체크했어요','Marked as taken') : L('체크를 풀었어요','Unchecked'));
+      return;
+    }
+
+    if(ds.del){ pendingDelete = ds.del; renderMeds(); return; }
+    if(ds.delno){ pendingDelete = null; renderMeds(); return; }
+    if(ds.delok){
+      state.meds = state.meds.filter(function(m){ return m.id !== ds.delok; });
+      pendingDelete = null; save(); renderMeds();
+      toast(L('약을 목록에서 삭제했어요','Medicine removed'));
+      return;
+    }
+
+    if(ds.timerOpen !== undefined && t.hasAttribute('data-timer-open')){
+      openSheet(L('안약 5분 간격 타이머','5-min eye drop timer'), timerHTML());
+      updateTimerUI();
+      return;
+    }
+    if(t.hasAttribute('data-t-start')){ timerStart(); return; }
+    if(t.hasAttribute('data-t-reset')){ timerReset(); return; }
+
+    if(ds.qtoggle){
+      openAppt = (openAppt === ds.qtoggle) ? null : ds.qtoggle;
+      renderAppts();
+      return;
+    }
+    if(ds.qadd){
+      var inp = document.getElementById('qi-'+ds.qadd);
+      if(!inp) return;
+      var val = inp.value.trim();
+      if(!val){ toast(L('질문을 입력해 주세요','Type a question first')); return; }
+      for(var j=0;j<state.appts.length;j++){
+        if(state.appts[j].id === ds.qadd){
+          if(!state.appts[j].qs) state.appts[j].qs = [];
+          state.appts[j].qs.push({ko:val, en:val});
+        }
+      }
+      save(); openAppt = ds.qadd; renderAppts();
+      toast(L('질문을 저장했어요','Question saved'));
+      return;
+    }
+
+    if(ds.blang){
+      briefLang = ds.blang;
+      renderBrief();
+      return;
+    }
+
+    if(t.hasAttribute('data-close-sheet')){ closeSheet(); return; }
+  });
+
+  document.addEventListener('change', function(e){
+    var cb = e.target;
+    if(cb && cb.getAttribute('data-cond-toggle')){
+      var id = cb.getAttribute('data-cond-toggle');
+      var idx = state.active.indexOf(id);
+      if(cb.checked && idx === -1){ state.active.push(id); }
+      if(!cb.checked && idx !== -1){ state.active.splice(idx,1); }
+      if(state.active.length === 0){
+        state.active.push(id); cb.checked = true;
+        toast(L('질환은 최소 1개는 켜 두세요','Keep at least one condition on'));
+      }
+      save(); renderConditions();
+      if(lastQuery && !document.getElementById('foodResult').hidden){
+        document.getElementById('foodResult').innerHTML = foodHTML(analyze(lastQuery));
+      }
+    }
+  });
+
+  document.addEventListener('submit', function(e){
+    if(e.target.id === 'medForm'){
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var name = String(fd.get('name')||'').trim();
+      if(!name) return;
+      state.meds.push({
+        id: 'm'+Date.now(),
+        ko:name, en:name,
+        doseKo:String(fd.get('dose')||''), doseEn:String(fd.get('dose')||''),
+        slot:String(fd.get('slot')||'after'),
+        type:String(fd.get('type')||'pill'),
+        noteKo:String(fd.get('note')||''), noteEn:String(fd.get('note')||'')
+      });
+      save(); closeSheet(); renderMeds();
+      toast(L('약을 추가했어요','Medicine added'));
+      return;
+    }
+    if(e.target.id === 'apptForm'){
+      e.preventDefault();
+      var fd2 = new FormData(e.target);
+      var date = String(fd2.get('date')||'');
+      if(!date) return;
+      var q = String(fd2.get('q')||'').trim();
+      state.appts.push({
+        id:'a'+Date.now(),
+        dept:String(fd2.get('dept')||'other'),
+        hospitalKo:String(fd2.get('hospital')||''),
+        hospitalEn:String(fd2.get('hospital')||''),
+        date:date,
+        time:String(fd2.get('time')||''),
+        qs: q ? [{ko:q, en:q}] : []
+      });
+      save(); closeSheet(); renderAppts();
+      toast(L('검진 일정을 추가했어요','Appointment added'));
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && e.target && e.target.id && e.target.id.indexOf('qi-') === 0){
+      e.preventDefault();
+      var id = e.target.id.slice(3);
+      var b = document.querySelector('[data-qadd="'+id+'"]');
+      if(b) b.click();
+    }
+  });
+}
+
+/* ---------------- init ---------------- */
+function init(){
+  state = loadState();
+  lang = state.lang || 'ko';
+  if(!state.mode) state.mode = 'child';
+  applyStatic();
+  syncToggles();
+  renderConditions();
+  renderPresets();
+  renderRecent();
+  applyMode();
+  renderAppts();
+  updateTimerUI();
+  bindEvents();
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+})();
+</script>
+</body>
+</html>

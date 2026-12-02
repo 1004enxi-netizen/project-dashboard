@@ -1427,10 +1427,12 @@ var condQuery = '';
 function normCond(s){ return String(s==null?'':s).toLowerCase().replace(/[\s\-_·.,!?()\/]/g,''); }
 function condRowHTML(c){
   var on = state.active.indexOf(c.id) !== -1;
+  var main = lang==='ko' ? c.ko : c.en;
+  var alt = lang==='ko' ? c.en : c.ko;
+  var altHTML = (alt && normCond(alt) !== normCond(main)) ? '<em>'+esc(alt)+'</em>' : '';
   return '<label'+(c.custom?' class="custom"':'')+'>'+
     '<input type="checkbox" data-cond-toggle="'+c.id+'"'+(on?' checked':'')+'>'+
-    '<span class="cname"><span>'+c.ico+' '+esc(lang==='ko'?c.ko:c.en)+(c.custom?'<span class="ctag">'+L('직접 추가','custom')+'</span>':'')+'</span>'+
-      '<em>'+esc(lang==='ko'?c.en:c.ko)+'</em></span>'+
+    '<span class="cname"><span>'+c.ico+' '+esc(main)+(c.custom?'<span class="ctag">'+L('직접 추가','custom')+'</span>':'')+'</span>'+altHTML+'</span>'+
     (c.custom
       ? '<button type="button" class="cond-del" data-cond-del="'+c.id+'" aria-label="'+L(c.ko+' 삭제', c.ko+' delete')+'">✕</button>'
       : '<small>'+L(on?'켜짐':'추가', on?'on':'add')+'</small>')+'</label>';

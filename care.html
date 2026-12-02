@@ -1453,7 +1453,9 @@ function renderCondList(q){
   var none = document.getElementById('condNone');
   if(none) none.hidden = hits.length > 0;
   var cnt = document.getElementById('condCount');
-  if(cnt) cnt.textContent = L('질환 '+list.length+'개 · 켜면 음식 판독과 진료 요약에 바로 반영돼요', list.length+' conditions · turned-on ones feed the food checker and the doctor brief');
+  if(cnt) cnt.textContent = nq
+    ? L('검색 결과 '+hits.length+'개 · 전체 '+list.length+'개', hits.length+' of '+list.length+' conditions')
+    : L('질환 '+list.length+'개 · 켜면 음식 판독과 진료 요약에 바로 반영돼요', list.length+' conditions · turned-on ones feed the food checker and the doctor brief');
   var wrap = document.getElementById('condCustom');
   if(!wrap) return;
   var q2 = String(condQuery).trim();

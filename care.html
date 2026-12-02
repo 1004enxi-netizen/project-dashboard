@@ -399,7 +399,7 @@ body.parent .disclaimer{font-size:.72rem}
     <div class="cond-bar">
       <span class="cond-cap" data-i18n="managing">관리 중</span>
       <div id="condChips" class="chips"></div>
-      <button type="button" id="condAdd" class="chip add" aria-label="질환 추가">＋</button>
+      <button type="button" id="condAdd" class="chip add" aria-label="질환 추가" data-i18n-aria="add_cond">＋</button>
     </div>
   </header>
 
@@ -500,7 +500,7 @@ var STR = {
   ko:{
     brand:'케어브릿지', tagline:'가족 건강 파트너',
     mode_child:'자녀 관리 모드', mode_parent:'부모님 큰 글씨',
-    managing:'관리 중',
+    managing:'관리 중', add_cond:'질환 추가',
     tab_food:'음식 판독', tab_meds:'약 시간표', tab_appts:'검진 일정',
     food_title:'음식 · 성분 판독기', food_sub:'관리 중인 질환을 한 번에 비교해 드려요',
     food_ph:'음식 이름을 입력하세요 (예: 바나나)', check_btn:'확인',
@@ -519,7 +519,7 @@ var STR = {
   en:{
     brand:'CareBridge', tagline:'Family care companion',
     mode_child:'Family mode', mode_parent:'Senior large text',
-    managing:'Managing',
+    managing:'Managing', add_cond:'Add condition',
     tab_food:'Food', tab_meds:'Meds', tab_appts:'Visits',
     food_title:'Food & Label Checker', food_sub:'Checked against every condition at once',
     food_ph:'Type a food (e.g. banana)', check_btn:'Check',
@@ -935,6 +935,8 @@ function applyStatic(){
   for(var j=0;j<phs.length;j++) phs[j].setAttribute('placeholder', T(phs[j].getAttribute('data-i18n-ph')));
   var htm = document.querySelectorAll('[data-i18n-html]');
   for(var k=0;k<htm.length;k++) htm[k].innerHTML = T(htm[k].getAttribute('data-i18n-html'));
+  var ars = document.querySelectorAll('[data-i18n-aria]');
+  for(var a=0;a<ars.length;a++) ars[a].setAttribute('aria-label', T(ars[a].getAttribute('data-i18n-aria')));
   document.documentElement.lang = lang;
   document.title = lang==='ko' ? '케어브릿지 CareBridge — 가족 건강 파트너' : 'CareBridge — Family care companion';
 }
@@ -1083,8 +1085,8 @@ function renderMeds(){
   if(state.mode === 'parent'){
     html += '<div class="big-today">'+
       '<div class="big-date">'+esc(todayLong())+'</div>'+
-      '<div class="big-count">'+L(p.total+'개 중 '+p.done+'개 먹었어요', p.done+' of '+p.total+' taken')+'</div>'+
-      '<div class="big-sub">'+L('천천히, 하나씩 확인해요','One at a time, nice and easy')+'</div>'+
+      '<div class="big-count">'+L(p.done+'개 먹었어요', p.done+' of '+p.total+' taken')+'</div>'+
+      '<div class="big-sub">'+L('오늘 약은 모두 '+p.total+'개예요 · 천천히 확인해요', 'Medicines today: '+p.total+' · one at a time')+'</div>'+
       '<div class="progress"><div style="width:'+p.pct+'%;background:#8fe0c9"></div></div></div>';
 
     html += '<div class="big-list">';
